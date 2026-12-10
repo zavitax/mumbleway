@@ -47,6 +47,18 @@ conversation.
 - **A rider with a loud bike** may need Helmet even when everyone else is on
   Standard. It is a per-rider setting for a reason.
 
+## Road teams and car quests
+{: #road-teams}
+
+Crews in different cars join the same Mumble channel on their phones while
+coordinators at a desk join from their computers. For a car quest, that gives
+the field teams and their headquarters one place to talk.
+
+Share the server link or QR code before setting off, and let a passenger handle
+the phone on the road. If several people join from one car, use headsets or
+leave just one microphone open to avoid feedback. Crews still need mobile
+coverage to stay in the conversation.
+
 ## Rider and passenger
 
 Both wear headsets and both join the channel. It works, with one caveat: two

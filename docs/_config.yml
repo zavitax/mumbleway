@@ -1,5 +1,5 @@
 title: MumbleWay
-tagline: Voice for bikers
+tagline: Group voice on the move
 
 # Both are load-bearing and neither is inferred. This is a project site served
 # from zavitax.github.io/mumbleway/, and GitHub Pages does not set `baseurl`
@@ -10,8 +10,8 @@ tagline: Voice for bikers
 url: https://zavitax.github.io
 baseurl: /mumbleway
 description: >-
-  A Mumble client built for wind and engine noise inside a helmet.
-  Windows, macOS, iOS, iPadOS and Android.
+  Voice for bikers, road teams and groups on the move.
+  A Mumble client with noise suppression tuned for wind and engine noise in a helmet.
 
 # Pretty permalinks are deliberately NOT used. The privacy policy URL
 # (/privacy) is registered with three app stores, and `permalink: pretty` would

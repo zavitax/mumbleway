@@ -2,7 +2,9 @@
 layout: default
 ref: index
 title: MumbleWay
-description: Voice for bikers. A Mumble client built for wind and engine noise inside a helmet.
+description: >-
+  Voice for bikers, road teams and groups on the move.
+  A Mumble client with noise suppression tuned for wind and engine noise in a helmet.
 ---
 
 ## Intercoms stop at the end of the group
@@ -14,9 +16,10 @@ joins the same [Mumble]({{ site.mumble }}) channel over mobile data, and it
 makes no difference whether the next rider is a hundred metres ahead or in
 another country.
 
-What it is not is a general-purpose voice app with a motorcycle icon. Every
-decision in the capture chain assumes a microphone a centimetre from your
-mouth, inside a helmet, at speed, with wind and an engine underneath.
+The same channel can bring together riders, crews in different cars, and
+people coordinating from a desk. See the [road-team setup](scenarios.html#road-teams)
+for an example. The audio is tuned for wind and engine noise inside a helmet,
+with lighter noise profiles for quieter places.
 
 {% include fig-range.svg lang=page.lang %}
 
@@ -24,7 +27,7 @@ mouth, inside a helmet, at speed, with wind and an engine underneath.
   <div class="panel spec">
     <span class="k">Range</span>
     <span class="v">Anywhere</span>
-    <p class="muted">Mobile data, not a radio link between helmets.</p>
+    <p class="muted">Talk wherever everyone has internet access.</p>
   </div>
   <div class="panel spec">
     <span class="k">Codec</span>
@@ -34,7 +37,7 @@ mouth, inside a helmet, at speed, with wind and an engine underneath.
   <div class="panel spec">
     <span class="k">Servers</span>
     <span class="v">Yours</span>
-    <p class="muted">Any Mumble server. No account, no directory, no company in the middle.</p>
+    <p class="muted">Any Mumble server. No MumbleWay account or relay.</p>
   </div>
 </div>
 

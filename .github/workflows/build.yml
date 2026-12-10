@@ -587,7 +587,9 @@ jobs:
   ios:
     name: iOS
     needs: test
-    runs-on: macos-latest
+    # Hosted arm64 capacity repeatedly cancelled this job before it started.
+    # The Intel image has the same iOS SDK; the device build still targets arm64.
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Rust toolchain from rust-toolchain.toml

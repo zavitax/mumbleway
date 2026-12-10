@@ -382,7 +382,8 @@ jobs:
     # tagged build would upload under whatever pubspec says — which looks like
     # a working release right up until the version is read.
     needs: [version, test]
-    runs-on: macos-latest
+    # Match the iOS CI runner so the release uses the verified Xcode/SDK image.
+    runs-on: macos-26-intel
     env:
       APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
     steps:

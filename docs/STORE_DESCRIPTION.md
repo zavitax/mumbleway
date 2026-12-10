@@ -11,16 +11,16 @@ without editing.
 
 > **Talk through the wind.**
 
-Four words, and they name the problem rather than the product category. Every
-rider who has tried to speak into a phone at 100 km/h knows immediately what it
-is about; nobody else needs to.
+Four words, and they name the problem rather than the product category. The
+description below explains who can use the app and why the audio is tuned
+for a helmet.
 
 Alternates, if a store wants a different length or the primary is taken:
 
 | | Tagline | Use |
 |---|---|---|
 | Short | **Talk through the wind.** | primary |
-| Descriptive | **Group voice, built for a helmet at speed.** | where the category is not obvious |
+| Descriptive | **Voice for bikers, road teams and groups on the move.** | where the audience isn't obvious |
 | Plainest | **Mumble voice for motorcycles.** | app subtitle field, 28 characters |
 
 ---
@@ -39,7 +39,7 @@ Those are much tighter and already have their own entries in
 
 | Field | Limit | This blurb |
 |---|---|---|
-| Short description — Google Play | 80 characters | 707 (en) / 754 (ru) |
+| Short description — Google Play | 80 characters | over |
 | Promotional text — App Store | 170 characters | far over |
 | Short description — Microsoft Store | 500 characters | over |
 | Description — all three | 4000 characters | fits, with room |
@@ -49,74 +49,59 @@ which it never could have been. Sizes are why the table gives characters as
 well as words: a word count is the brief a person is given and a character
 count is what a store enforces, and the two do not convert.
 
-Counted rather than estimated: **English 120 words, Russian 112.** The Russian
-is shorter for once in the helpful direction — it carries this particular
-argument in fewer words. That is the opposite of the long description, where
-Russian overruns and `tool/check_listing.py` exists to catch it.
-
 **Do not count these with `wc -w`.** It is not UTF-8 aware in the shell on the
-development machine and miscounts Cyrillic — it read this Russian text as 114
-words where it is 112, and the English, being ASCII, agreed exactly. A tool
-that is right on one language and quietly wrong on the other is worse than no
-tool. Count with something that decodes first:
+development machine and miscounts Cyrillic. Count with something that decodes
+first:
 
 ```bash
 python -c "import io,sys; print(len(io.open(sys.argv[1],encoding='utf-8').read().split()))" file.txt
 ```
 
-Both counts include the three standalone em-dashes as words, which no store
-cares about at this length but is worth knowing before anybody argues about a
-limit.
-
 ```
-Talk through the wind. Voice chat for bikers.
+Talk through the wind. Voice for bikers, road teams and groups on the move.
 
-MumbleWay is a client for Mumble servers, built for one job: being heard from inside a helmet at speed. Wind defeats the noise suppression in ordinary voice apps, tuned for offices. This one is tuned for a motorcycle: a neural speech cleaner running on the phone, wind and engine filters, and a transmit decision weighing your voice against a noise floor that climbs with your speed. A steady drone never clears it. Speech does.
+MumbleWay is a client for Mumble servers. Its noise suppression is tuned for wind and engine noise inside a helmet. A neural speech cleaner runs on the device, and voice activation follows the background level so steady rumble is less likely to open the mic.
 
-Group voice with no range limit: one channel over mobile data, however far apart. Push to talk, voice activation or open mic, through your Bluetooth intercom.
+Ride together, coordinate between cars, or join from a desk. Everyone talks in the same channel over the internet. Use push to talk, voice activation, or an open mic, with a headset or your device's mic and speakers.
 
 No account, no subscription, no servers of ours. Free and open source.
 ```
 
 ```
-Говорите сквозь ветер. Голосовая связь для байкеров.
+Говорите сквозь ветер. Голосовая связь для мотоциклистов, экипажей и групп в пути.
 
-MumbleWay — клиент Mumble, сделанный ради одного: чтобы вас слышали в шлеме на скорости. Ветер сбивает шумоподавление обычных голосовых приложений — их настраивали для офиса. Здешний тракт настроен под мотоцикл: нейросетевой очиститель речи прямо на телефоне, фильтры ветра и мотора и решение о передаче, которое сравнивает ваш голос с уровнем шума, а тот растёт вместе со скоростью. Ровный гул этот порог не берёт. Речь берёт.
+MumbleWay — клиент Mumble. Шумоподавление настроено для разговора в шлеме на скорости, когда вокруг ветер и гул мотора. Нейросеть очищает речь на самом устройстве. Голосовая активация учитывает фон, чтобы ровный гул реже открывал передачу.
 
-Групповая связь без ограничения по дальности: все заходят в один канал через мобильный интернет, как бы далеко ни растянулись. По нажатию, по голосу или открытый микрофон — через вашу Bluetooth-гарнитуру.
+Мотоциклисты, экипажи на автоквесте и координаторы за компьютером могут говорить в одном канале. Для связи нужны интернет и сервер Mumble. Расстояние между участниками неважно, пока у всех есть подключение. Выберите режим передачи: по нажатию, по голосу или с открытым микрофоном. Подойдёт Bluetooth-гарнитура или встроенный микрофон устройства.
 
-Ни учётных записей, ни подписки, ни наших серверов. Свободное ПО.
+Ни учётной записи, ни подписки, ни серверов MumbleWay. Свободное приложение с открытым кодом.
 ```
 
 **Every claim in it is checkable, and that constraint shaped it.** The enhancer
 runs on the device; the noise floor is tracked and the transmit margin measured
-against it, which is why a steady drone never clears it and speech does; and
+against it, which helps keep steady rumble from opening the mic; and
 "no servers of ours" is the sentence the privacy policy already makes. There is
 deliberately not a single number in it that can go stale. The long description
 below had one that did: it promised the look-ahead was paid back to 60 ms long
 after `FLOOR_MS` became 200, and nothing in the repository was in a position to
 notice.
 
-The Russian uses the names the app and the site already use — «тракт»,
-«очиститель речи», «По нажатию», «по голосу», «открытый микрофон» — so somebody
-who installs it meets the same words on screen. Written as Russian rather than
-translated across: «Ровный гул этот порог не берёт. Речь берёт.» is the pair the
-whole argument turns on, and it had to land as a pair in both languages.
+The Russian uses the microphone modes the app and site already call «По
+нажатию», «По голосу» and «Открытый микрофон», so somebody who installs it
+meets the same words on screen.
 
 The opening line is two sentences on purpose. **Talk through the wind** names
-the problem and nothing else, which is why it is the tagline; a reader who has
-never heard of Mumble still needs telling what the thing *is*, and **Voice chat
-for bikers** does that in four words without a category label nobody searches
-for.
+the problem the audio is tuned for. **Voice for bikers, road teams and groups
+on the move** says who the app is for without assuming the reader knows Mumble.
 
 ---
 
 ## Description
 
 ```
-MumbleWay is a voice client for Mumble servers, built for talking from inside a motorcycle helmet at speed.
+Voice for bikers, road teams and groups on the move. MumbleWay is a client for Mumble servers. Riders, crews in different cars, and coordinators at a desk can talk in the same channel.
 
-Wind is the hard part. At speed it is loud, broadband and relentless, and it defeats the suppression in ordinary voice apps, which was tuned for offices. MumbleWay's chain is built for a different problem: a steep high-pass that strips wind and engine rumble before anything else sees it, a neural denoiser for the broadband roar, and a transmit decision that measures your voice against a noise floor which climbs with speed. A steady drone raises that floor with it and never clears the margin, however loud. Speech does.
+The audio is tuned for a motorcycle helmet at speed. A steep high-pass filter cuts low-frequency wind and engine rumble. An on-device neural denoiser reduces broadband noise, and voice activation follows the noise floor so steady rumble is less likely to open the mic.
 
 YOU NEED A MUMBLE SERVER
 MumbleWay connects to any of them — a friend's box, one at the clubhouse, a public server from the built-in directory, or one you run yourself. It is a client, not a service: no account, no subscription, nobody's servers in the middle.
@@ -180,9 +165,9 @@ same meaning, which is why several sentences here are shorter than their
 English counterparts rather than translated clause for clause.
 
 ```
-MumbleWay — клиент Mumble для разговора в мотоциклетном шлеме на скорости.
+Голосовая связь для мотоциклистов, экипажей и групп в пути. MumbleWay — клиент Mumble: мотоциклисты, команды в разных машинах и координаторы за компьютером могут говорить в одном канале.
 
-Самое трудное — ветер. На скорости он громкий, широкополосный и не прекращается, и он сводит на нет шумоподавление обычных приложений для звонков: его настраивали под офисы. Тракт MumbleWay сделан под другую задачу: крутой фильтр верхних частот убирает ветер и гул мотора до того, как до них дойдёт остальная цепочка, нейросетевой очиститель работает с широкополосным рёвом, а решение о передаче сравнивает голос с уровнем шума, который растёт вместе со скоростью. Ровный гул поднимает этот уровень вместе с собой и никогда его не превышает, как бы громко ни звучал. Речь — превышает.
+Шумоподавление настроено для разговора в мотоциклетном шлеме на скорости. Фильтр ослабляет низкочастотный шум ветра и мотора. Нейросеть на устройстве подавляет широкополосный шум, а голосовая активация учитывает фон, чтобы ровный гул реже открывал передачу.
 
 НУЖЕН СЕРВЕР MUMBLE
 MumbleWay подключается к любому: к серверу друга, к клубному, к публичному из встроенного каталога или к вашему собственному. Это клиент, а не сервис: ни учётной записи, ни подписки, ни чужих серверов посередине.

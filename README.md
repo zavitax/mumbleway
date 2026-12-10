@@ -2,8 +2,10 @@
 
 [![build](https://github.com/zavitax/mumbleway/actions/workflows/build.yml/badge.svg)](https://github.com/zavitax/mumbleway/actions/workflows/build.yml)
 
-A cross-platform Mumble client built for noisy environments — specifically, for
-talking from inside a motorcycle helmet at speed.
+**Voice for bikers, road teams and groups on the move.**
+
+MumbleWay is a cross-platform Mumble client with noise suppression tuned for
+wind and engine noise inside a motorcycle helmet.
 
 Windows · macOS · iOS · iPadOS · Android phones and tablets.
 
@@ -20,9 +22,10 @@ everyone joins the same Mumble channel over mobile data, and it makes no
 difference whether the next rider is a hundred metres ahead or in another
 country.
 
-It is not a general-purpose voice app with a motorcycle icon. Every decision in
-the capture chain assumes a microphone a centimetre from your mouth, inside a
-helmet, at speed, with wind and an engine underneath.
+The same channel can bring together riders on the road, crews in different
+cars, and people coordinating from a desk. The audio processing is tuned for
+the hardest of those environments: a helmet at speed, with wind and engine
+noise. Lighter profiles are available for quieter places.
 
 | | | |
 |---|---|---|

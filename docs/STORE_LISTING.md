@@ -39,18 +39,18 @@ Mumble voice for motorcycles
 ## Short description — Google Play (80)
 
 ```
-Talk to your group over Mumble. Built for wind and engine noise inside a helmet.
+Voice for bikers, road teams and groups on the move. A Mumble client.
 ```
 
 ## Short description — Microsoft Store (500)
 
-The limit is 500 and this uses a fifth of it, deliberately. The Microsoft Store
+The limit is 500, but this is deliberately short. The Microsoft Store
 shows this line under the app name in search results and on the product page
 above the fold, where it is read in the same glance as the title — a paragraph
 there is scrolled past, and the full description is directly below it anyway.
 
 ```
-Voice for bikers. A Mumble client built for wind and engine noise inside a helmet. Talk through the wind!
+Voice for bikers, road teams and groups on the move. A Mumble client with noise suppression tuned for wind and engine noise inside a helmet.
 ```
 
 <details>
@@ -71,21 +71,14 @@ A Mumble voice client built for talking from inside a motorcycle helmet at speed
 
 Changeable without a review, so use it for what is new.
 
-Two sentences and then two more. The first pair says what the app is to
-somebody who has never heard of Mumble; the second says what a rider gets.
-
-**The second pair used to be a feature list** — "Built for one job: being heard
-from inside a helmet at speed. Wind and engine noise suppression with AI voice
-filter." True, and aimed at the problem rather than the outcome, in the space
-that has to earn the install. The same fault the Mac copy had twice; the rule
-is written out under the Mac text below.
-
-English — 150/170:
+Lead with who it's for and what they get: one conversation for people on the
+road and at a desk. The noise-processing details belong in the full
+description.
 
 ```
-Talk through the wind. Voice chat for bikers.
+Voice for bikers, road teams and groups on the move.
 
-Hear your group and be heard, however far apart you ride — through the intercom already in your helmet.
+Talk in one Mumble channel from your helmet, a car, or a desk.
 ```
 
 ## Keywords — App Store (100, comma-separated, no spaces)
@@ -217,7 +210,7 @@ Mumble для мотоциклистов
 ## Russian short description — Google Play (80)
 
 ```
-Разговор с группой через Mumble. Сделано под шум ветра и мотора в шлеме.
+Голосовая связь для мотоциклистов, экипажей и групп в пути. Клиент Mumble.
 ```
 
 ## Russian short description — Microsoft Store (500)
@@ -225,16 +218,8 @@ Mumble для мотоциклистов
 Short for the same reason as the English above.
 
 ```
-MumbleWay — клиент Mumble с крутым шумоподавлением для разговора в мотоциклетном шлеме на скорости.
+Голосовая связь для мотоциклистов, экипажей и групп в пути. Клиент Mumble с шумоподавлением, настроенным под ветер и гул мотора в шлеме.
 ```
-
-**«Крутым» here is doing two jobs, and only one was meant.** In the chain it is
-the slope of a filter — «крутой фильтр верхних частот», which is what the
-description says and where the sense is unmistakable. Standing alone beside
-«шумоподавление» a general reader takes the colloquial one, *cool* noise
-suppression, which is a claim rather than a specification. Left as it is
-because it is what the store carries and it reads well; noted because the next
-person to edit this line should know which sense they are inheriting.
 
 <details>
 <summary>The paragraph-length version this replaced</summary>
@@ -247,14 +232,10 @@ person to edit this line should know which sense they are inheriting.
 
 ## Russian promotional text — App Store (170)
 
-144/170. Replaced alongside the English, and for the same reason; «Ради одного:
-чтобы вас слышали в шлеме на скорости. Подавление шума ветра и мотора,
-нейросетевой фильтр голоса.» was what it said before.
-
 ```
-Говорите сквозь ветер. Голосовая связь для байкеров.
+Голосовая связь для мотоциклистов, экипажей и групп в пути.
 
-Слышать своих и быть услышанным на любом расстоянии — через интерком, который уже в шлеме.
+В одном канале Mumble можно общаться на мотоцикле, в машине или за компьютером.
 ```
 
 ## Russian keywords — App Store (100, comma-separated, no spaces)
@@ -297,12 +278,10 @@ Deliberately not repeated here. Two copies of three thousand characters drift,
 and the copy that ends up pasted into a store is never reliably the one that was
 edited.
 
-**Which is exactly what happened, and it is still live.** Every store carries a
-copy one line behind this repository: the look-ahead is described as paid back
-to 60 ms where `FLOOR_MS` is 200. Six copies, four stores, both languages —
-Apple, Microsoft and the Play Console alike. The rest is byte-identical, so it
-is one edit per store and nothing else needs re-reading. See
-[STORE_SURVEY.md](STORE_SURVEY.md).
+The last [store survey](STORE_SURVEY.md) found a stale 60 ms look-ahead floor
+in the live copy where `FLOOR_MS` is 200. The repository description now also
+names road teams and groups on the move. Re-read the live listing before
+updating it; editing these files does not change any store.
 
 ---
 

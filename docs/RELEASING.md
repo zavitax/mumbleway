@@ -752,16 +752,18 @@ Two routes, and they are not the same thing.
 gh workflow run publish.yml --ref main -f track=internal
 ```
 
-**To cut a release**, tag a version and push it:
+**To cut a release**, first set the marketing version in `app/pubspec.yaml`
+and verify that commit on `main`. Then tag the same version and push it:
 
 ```bash
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-A tag does everything the dispatch does *and* attaches every artifact to a
-GitHub release, so it is the bigger, permanent statement. Reach for the dispatch
-when the goal is simply a build somebody can ride with.
+A tag stages a Google Play production draft, uploads to both Apple stores,
+submits to Microsoft Store certification, and attaches build artifacts to a
+GitHub release. The tag must match the marketing version: the run number is
+the build number, not the patch version. Use a dispatch for testing.
 
 Either way, store uploads run only where the matching secrets are present, and
 every job **skips cleanly without them** — so a green run can mean nothing was
@@ -775,10 +777,10 @@ compiles the matrix and uploads to no store.
 
 | Platform | After the workflow |
 |---|---|
-| Google Play | live on the internal track at once; wider tracks upload as `draft` and must be promoted |
+| Google Play | tagged releases are production drafts; internal dispatches go live to testers at once |
 | TestFlight | build available to testers; older builds are expired automatically |
 | App Store / Mac App Store | uploaded to App Store Connect, **not** submitted for review |
-| Microsoft Store | nothing is uploaded — the `.msix` is an artifact to submit by hand, see 4 |
+| Microsoft Store | tagged releases go to certification; the store shows the old version until certification passes |
 
 That a wider Play track and an App Store review both stop for a human is
 deliberate. Anything reaching people who did not opt into a test build should

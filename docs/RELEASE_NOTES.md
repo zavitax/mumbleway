@@ -4,24 +4,77 @@ What each store shows a rider who already has the app and is being offered an
 update. One set of words, in both languages, cut to the shortest limit so the
 same text goes everywhere.
 
-**The living copy for Google Play is not here.** It is
-`distribution/whatsnew/`, which the publish workflow uploads with the bundle —
-two files rather than a fenced block, because the action reads a directory.
-This file is where the text is written and reviewed; those files are what ships.
-Change both, or Play gets last release's notes.
+**Draft and review release notes here.** When preparing a release, copy that
+version's approved text to `distribution/whatsnew/`, which the publish workflow
+uses for Google Play and the Microsoft Store. Until then, leave those files on
+the last release's notes.
 
-Only Play is uploaded by the workflow. Apple's two fields are scriptable —
+Play and Microsoft's notes go up with the packages. Apple's two fields are scriptable —
 `tool/push_testflight_notes.mjs` for TestFlight and
-`tool/push_app_store_listing.mjs` for the App Store — and Microsoft's through
-`tool/push_ms_store_listing.py`;
-[the table below](#where-each-one-goes) says which is which, and why keeping
-them out of `publish.yml` is a choice rather than a gap.
+`tool/push_app_store_listing.mjs` for the App Store.
+[The table below](#where-each-one-goes) describes what each store uses.
 
 Limits, shortest first: **Google Play 500**, Microsoft Store 1500, App Store
 "What's New" 4000, TestFlight "What to Test" 4000. Writing to 500 means one text
 serves all four.
 
 ---
+
+## 1.3.0
+
+Changes since the public **1.2.0** release, built by
+[publish run 193](https://github.com/zavitax/mumbleway/actions/runs/43493673857)
+from `store/v1.2.0` (`b53a49a`). The Microsoft Store recorded that build as
+[`1.2.193.0`, published](https://github.com/zavitax/mumbleway/actions/runs/44289908174).
+Pocket mode itself already shipped in 1.2.0.
+
+### English
+
+```
+• Choose a fixed or automatic voice bitrate. Default: 24 kbit/s.
+• Smoother audio on unstable links. Old speech is no longer sent after reconnecting.
+• Android returns calls to Bluetooth headsets when they reconnect and releases media buttons after calls.
+• iPhone and iPad: audio recovers after Siri and calls. Incoming speech no longer keeps the mic open in Pocket mode.
+• Windows and macOS: optional global shortcuts, QR image saving, and invite-link copying.
+```
+
+### Russian
+
+```
+• Фиксированный или автоматический битрейт голоса. По умолчанию — 24 кбит/с.
+• Звук стабильнее на слабой связи. Старые фразы не отправляются после переподключения.
+• Android возвращает звук и микрофон на Bluetooth-гарнитуру и освобождает медиакнопки после звонка.
+• На iPhone и iPad звук восстанавливается после Siri и звонков. Чужая речь не держит микрофон открытым в карманном режиме.
+• На Windows и macOS: глобальные сочетания клавиш, сохранение QR-кода и копирование ссылки.
+```
+
+Other fixes behind the short notes:
+
+- Voice can recover over UDP without a new login. A network change probes a
+  live connection; a disconnected session still follows its retry backoff.
+  Incoming audio handles gaps and late voice packets more smoothly. Canceling
+  a connection attempt now stops the handshake, and talking indicators no
+  longer get stuck when an end-of-speech packet is lost.
+- Muted microphone audio is not sent after unmuting. iOS drops stale audio
+  after an interruption rather than replaying it.
+- Android asks for floating-window permission less often and offers a separate
+  button to grant it. On all platforms, the add-server form tells you when it
+  suggests a made-up username.
+- The client keeps damaged identity files for recovery. An OS-held lock
+  prevents simultaneous starts from writing different halves of the identity.
+
+## Historical store builds
+
+The local `store/` tags identify the source used to build the versions already
+released. They do not trigger the publishing workflow. Apple lists build 142
+as `1.0`; its source version was `1.0.0`.
+
+| Version | Archive tag | Build | Source | Build run |
+|---|---|---:|---|---|
+| 1.0.0 | `store/v1.0.0` | 142 | `8bf2991` | [142](https://github.com/zavitax/mumbleway/actions/runs/32024107686) |
+| 1.0.1 | `store/v1.0.1` | 144 | `56a8d28` | [144](https://github.com/zavitax/mumbleway/actions/runs/33874306427) |
+| 1.1.0 | `store/v1.1.0` | 148 | `5e9c92b` | [148](https://github.com/zavitax/mumbleway/actions/runs/37533232233) |
+| 1.2.0 | `store/v1.2.0` | 193 | `b53a49a` | [193](https://github.com/zavitax/mumbleway/actions/runs/43493673857) |
 
 ## 1.2.1, 1.2.2 and 1.2.3 do not exist
 
@@ -191,21 +244,16 @@ Two traps in the API, each of which reads as something else:
 
 </div>
 
-**Only Play is wired into `publish.yml`, and that stays true even though both of
-the others turned out to be scriptable.** Apple's notes belong to a version
-record that does not exist until somebody decides to ship a version, and
-Microsoft's belong to a submission that starts a certification run. Both are
-decisions rather than steps, and a workflow that made them automatically would
-be making them on nobody's authority. Scripting them for a human to run is a
-different thing from a release doing it unasked.
+**Apple's notes are not wired into `publish.yml`.** The store notes belong to a
+version record that does not exist until somebody decides to ship a version.
+The workflow builds and uploads the package; it does not submit it for review.
 
-### `msstore publish` carries the old listing forward, silently
+### Stage the Microsoft Store package with its release notes
 
-`publish.yml` runs `msstore publish <package>`, which creates a submission,
-uploads the package and commits it in one step. The listing it submits is
-**whatever Partner Center already held** — so a release ships new code behind
-the previous release's words, and nothing in the pipeline is in a position to
-notice. Four fields, not one: the description drifts along with the notes.
+Plain `msstore publish <package>` commits a submission with whatever text Partner
+Center already held. `publish.yml` now stages the package without committing,
+copies the description and release notes into the same draft, then verifies
+that draft's package version before committing it to certification.
 
 Measured on 1.1.0: the Microsoft Store published `1.1.148.0`, which is the right
 package, with the 1.0.1 description in both languages — no proxy bullet, no
@@ -214,10 +262,9 @@ line that had been cut to make room — and the 1.0.1 release notes, *Steadier
 voice on a poor mobile signal*. The store said `Published`, the workflow said
 success, and both were telling the truth about the only thing they checked.
 
-This is why the text needs a run of its own, after the package submission
-publishes: `python tool/push_ms_store_listing.py` reports the four fields it
-would change and touches nothing, and `--push --submit` makes the text-only
-submission. Do it as a step of releasing, not as a thing remembered later.
+For a manual preview, `python tool/push_ms_store_listing.py` reports the four
+fields it would change and touches nothing. A normal release needs only the one
+submission.
 
 ## Writing the next one
 

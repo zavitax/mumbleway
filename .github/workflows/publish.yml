@@ -61,10 +61,10 @@ jobs:
   # ---------------------------------------------------------------------------
   # What this build calls itself.
   #
-  # A tag is `vMAJOR.MINOR` and the version is `MAJOR.MINOR.RUN_NUMBER`. The
-  # third component is not chosen and cannot be: every store rejects a build
-  # number it has already seen, *after* the upload rather than before, so it has
-  # to rise on its own. `run_number` only ever goes up.
+  # A release tag is `vMAJOR.MINOR.PATCH` and must match the marketing version
+  # in app/pubspec.yaml. The independent build number comes from run_number.
+  # Windows MSIX has no independent build-number field and uses
+  # MAJOR.MINOR.RUN_NUMBER.0 instead.
   #
   # Off a tag there is nothing to take a major and minor from, so the version in
   # pubspec.yaml stays the human-facing one and only the build number moves.
@@ -76,23 +76,35 @@ jobs:
     outputs:
       tagged: ${{ steps.v.outputs.tagged }}
       full: ${{ steps.v.outputs.full }}
+      play_track: ${{ steps.v.outputs.play_track }}
       build: ${{ github.run_number }}
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: startsWith(github.ref, 'refs/tags/v')
       - id: v
+        env:
+          REQUESTED_PLAY_TRACK: ${{ inputs.track || 'internal' }}
         run: |
+          set -euo pipefail
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             tag="${GITHUB_REF#refs/tags/v}"
-            if [[ ! "$tag" =~ ^[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::Tag v$tag is not vMAJOR.MINOR. The third component
-                is the run number and must not be in the tag."
+            if [[ ! "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::The release tag must be vMAJOR.MINOR.PATCH."
+              exit 1
+            fi
+            version=$(sed -nE 's/^version:[[:blank:]]+([0-9]+\.[0-9]+\.[0-9]+)(\+[0-9]+)?[[:space:]]*$/\1/p' app/pubspec.yaml)
+            if [[ "$tag" != "$version" ]]; then
+              echo "::error::The release tag does not match app/pubspec.yaml ($version)."
               exit 1
             fi
             echo "tagged=true" >> "$GITHUB_OUTPUT"
-            echo "full=${tag}.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
-            echo "::notice::Building $tag.${{ github.run_number }}"
+            echo "full=$version" >> "$GITHUB_OUTPUT"
+            echo "play_track=production" >> "$GITHUB_OUTPUT"
+            echo "::notice::Building version $version, build ${{ github.run_number }}"
           else
             echo "tagged=false" >> "$GITHUB_OUTPUT"
             echo "full=" >> "$GITHUB_OUTPUT"
+            echo "play_track=$REQUESTED_PLAY_TRACK" >> "$GITHUB_OUTPUT"
           fi
 
   # ---------------------------------------------------------------------------
@@ -321,7 +333,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.mumbleway.mumbleway
           releaseFiles: app/build/app/outputs/bundle/release/app-release.aab
-          track: ${{ inputs.track || 'internal' }}
+          track: ${{ needs.version.outputs.play_track }}
           # What testers see on the update, in both languages.
           #
           # A directory rather than a string because the action wants one file
@@ -331,10 +343,8 @@ jobs:
           # reviewed in docs/RELEASE_NOTES.md; these are the copies that ship,
           # and they are the ones to edit before a release.
           #
-          # Play is the only store this can be done for from here. Apple's
-          # notes need a version record that does not exist until somebody
-          # decides to ship a version, and Microsoft's start a certification
-          # run — both decisions rather than steps.
+          # Microsoft uses the same files in its package submission. Apple's
+          # notes need an editable version record in App Store Connect.
           whatsNewDirectory: distribution/whatsnew
           # Live on the internal track, draft everywhere else.
           #
@@ -350,7 +360,7 @@ jobs:
           # production reach people who did not opt into a test build, and a
           # release that goes live because a workflow ran is exactly the sort
           # of thing that should not.
-          status: ${{ (inputs.track || 'internal') == 'internal' && 'completed' || 'draft' }}
+          status: ${{ needs.version.outputs.play_track == 'internal' && 'completed' || 'draft' }}
 
       - name: Remove signing material
         if: always() && steps.gate.outputs.ready == 'true'
@@ -372,7 +382,8 @@ jobs:
     # tagged build would upload under whatever pubspec says — which looks like
     # a working release right up until the version is read.
     needs: [version, test]
-    runs-on: macos-latest
+    # Match the iOS CI runner so the release uses the verified Xcode/SDK image.
+    runs-on: macos-26-intel
     env:
       APPLE_CERTIFICATE_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
     steps:

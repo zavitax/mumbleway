@@ -47,6 +47,11 @@ on:
         required: false
         default: true
         type: boolean
+      apple_only:
+        description: 'Upload only to Apple, for a version needed by App Store review'
+        required: false
+        default: false
+        type: boolean
 
 # Read-only unless a job asks for more. Without this the token's rights come
 # from a repository setting, which nothing here can see or check.
@@ -206,6 +211,7 @@ jobs:
   google-play:
     name: Google Play
     needs: [version, test]
+    if: github.event_name != 'workflow_dispatch' || !inputs.apple_only
     runs-on: ubuntu-latest
     env:
       ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
@@ -530,8 +536,10 @@ jobs:
       # every older build after an upload that did not happen leaves testers
       # with nothing installable at all. Written down so that adding
       # `always()` here later has to be a decision rather than an accident.
+      # An Apple-only update for listing text does not replace the build
+      # train testers already have, or expire a build still in review.
       - name: Expire superseded TestFlight builds
-        if: success() && steps.gate.outputs.ready == 'true'
+        if: success() && steps.gate.outputs.ready == 'true' && !inputs.apple_only
         continue-on-error: true
         env:
           KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -556,7 +564,8 @@ jobs:
   # ---------------------------------------------------------------------------
   # Microsoft Store — MSIX package
   # ---------------------------------------------------------------------------
-  # Builds the package always, and submits it when asked. The submission needs a
+  # Except for Apple-only updates, builds the package and submits it when asked.
+  # The submission needs a
   # Microsoft Entra application tied to the store account, so both halves are
   # gated on their own secrets and skip cleanly without them — the artifact is
   # still attached to the run, and dragging it into Partner Center by hand
@@ -564,6 +573,7 @@ jobs:
   msix:
     name: Windows MSIX
     needs: [version, test]
+    if: github.event_name != 'workflow_dispatch' || !inputs.apple_only
     runs-on: windows-latest
     # **Pinned, because the runner's default changed underneath this workflow.**
     #
@@ -1167,7 +1177,7 @@ jobs:
   msix-arm64:
     name: Windows MSIX (ARM64)
     needs: [version, test]
-    if: vars.ENABLE_WINDOWS_ARM64 == 'true'
+    if: vars.ENABLE_WINDOWS_ARM64 == 'true' && (github.event_name != 'workflow_dispatch' || !inputs.apple_only)
     runs-on: windows-11-arm
     # See the `msix` job: the runner's default shell is not something to rely
     # on, and this job had the same continuation in its build step.

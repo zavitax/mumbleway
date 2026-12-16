@@ -33,7 +33,7 @@ confusion.
 ## Subtitle — App Store, Mac App Store (30)
 
 ```
-Mumble voice for motorcycles
+Mumble for groups on the move
 ```
 
 ## Short description — Google Play (80)
@@ -89,8 +89,8 @@ records and go out when that version does. Version 1.0 keeps the old sets until
 then. Re-read with `tool/read_app_store_listing.mjs` rather than trusting this
 block — it has been wrong before.
 
-iOS, English — 97/100. Drops `mumble` and `motorcycle`, which the subtitle
-already indexes, and buys the room back as `bluetooth`, `radio` and `moto`:
+iOS, English — 97/100. The previous subtitle already indexed `mumble` and
+`motorcycle`, which left room for `bluetooth`, `radio` and `moto`:
 
 ```
 helmet,intercom,bluetooth,walkie,talkie,radio,ptt,voip,rider,group,bike,moto,headset,murmur,comms
@@ -137,10 +137,9 @@ different words, which they should: nobody searches the Mac App Store for a
 helmet. A Mac buyer arrives having wanted a Mumble client, a push-to-talk key or
 a voice server. [STORE_SURVEY.md](STORE_SURVEY.md) proposes a set for each.
 
-Two of the fourteen words above are also being paid for twice. Apple indexes the
-name, the subtitle and the keyword field as one bag, and the subtitle is already
-"Mumble voice for motorcycles" — so `mumble` and `motorcycle` here are eighteen
-characters spent on words Apple already has.
+Apple indexes the name, subtitle and keywords together. The new subtitle
+keeps `mumble` but no longer includes `motorcycle`; revisit the iOS search
+terms alongside the subtitle when preparing an editable version.
 
 ## Promotional text — Mac App Store (170)
 
@@ -204,7 +203,7 @@ two are not the same text.
 ## Russian subtitle — App Store, Mac App Store (30)
 
 ```
-Mumble для мотоциклистов
+Mumble для групп в пути
 ```
 
 ## Russian short description — Google Play (80)

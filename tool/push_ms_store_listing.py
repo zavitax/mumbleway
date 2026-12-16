@@ -25,10 +25,10 @@ a script a person runs, defaulting to telling you what it would do.
 
 ## What it touches, and what it cannot
 
-Two fields per language, `Description` and `ReleaseNotes`. Everything else in
-the submission -- packages, screenshots, keywords, features, pricing, the age
-rating -- is read from the store and written back byte for byte, because the
-payload is the object `submission get` returned with two strings replaced.
+Three fields per language: `Description`, `ShortDescription`, and `ReleaseNotes`.
+Everything else -- packages, screenshots, keywords, features, pricing and the
+age rating -- is read from the store and written back unchanged. The payload is
+the object `submission get` returned with only those strings replaced.
 
 That is not tidiness, it is the whole safety argument, and
 `docs/RELEASING.md` 4e-bis records both halves of it being learned the expensive
@@ -78,7 +78,7 @@ from check_listing import blocks, normalise  # noqa: E402
 # reason. Checking against the store's number rather than the writing target
 # keeps this a gate on what the store will accept, not a second opinion about
 # house style -- that is tool/check_listing.py's job.
-LIMITS = {"Description": 10000, "ReleaseNotes": 1500}
+LIMITS = {"Description": 10000, "ShortDescription": 500, "ReleaseNotes": 1500}
 
 # Store listing language -> where each field's text lives.
 #
@@ -89,10 +89,15 @@ LIMITS = {"Description": 10000, "ReleaseNotes": 1500}
 SOURCES = {
     "en-us": {
         "Description": ("docs/STORE_DESCRIPTION.md", "## Description"),
+        "ShortDescription": ("docs/STORE_LISTING.md", "## Short description - Microsoft Store (500)"),
         "ReleaseNotes": ("distribution/whatsnew/whatsnew-en-US", None),
     },
     "ru": {
         "Description": ("docs/STORE_DESCRIPTION.md", "## Russian description"),
+        "ShortDescription": (
+            "docs/STORE_LISTING.md",
+            "## Russian short description - Microsoft Store (500)",
+        ),
         "ReleaseNotes": ("distribution/whatsnew/whatsnew-ru-RU", None),
     },
 }

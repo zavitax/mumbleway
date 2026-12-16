@@ -21,7 +21,7 @@ Alternates, if a store wants a different length or the primary is taken:
 |---|---|---|
 | Short | **Talk through the wind.** | primary |
 | Descriptive | **Voice for bikers, road teams and groups on the move.** | where the audience isn't obvious |
-| Plainest | **Mumble voice for motorcycles.** | app subtitle field, 28 characters |
+| App Store subtitle | **Mumble for groups on the move** | 29 characters |
 
 ---
 

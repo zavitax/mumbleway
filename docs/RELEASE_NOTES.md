@@ -20,6 +20,24 @@ serves all four.
 
 ---
 
+## 1.3.1 — Apple stores only
+
+This patch updates the iOS and Mac App Store listings. Playback and microphone
+behavior are unchanged from 1.3.0. Leave `distribution/whatsnew/` on 1.3.0:
+those are the notes for Google Play and the Microsoft Store.
+
+### English
+
+```
+Updated our App Store listing to describe MumbleWay for riders, road teams, and groups on the move. No changes to how the app works.
+```
+
+### Russian
+
+```
+Обновили описание в App Store: MumbleWay подходит для мотоциклистов, экипажей и групп в пути. В работе приложения ничего не изменилось.
+```
+
 ## 1.3.0
 
 Changes since the public **1.2.0** release, built by

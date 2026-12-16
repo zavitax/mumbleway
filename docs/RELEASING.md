@@ -744,13 +744,24 @@ configuration in SignPath would need to cover the `.msi`.
 
 ## 6. Releasing
 
-Two routes, and they are not the same thing.
+Use the route that matches what is being released.
 
 **To get a build to testers**, run the publish workflow:
 
 ```bash
 gh workflow run publish.yml --ref main -f track=internal
 ```
+
+**For a version needed only by Apple's App Store review**, set the marketing
+version, verify it on `main`, and dispatch without a tag:
+
+```bash
+gh workflow run publish.yml --ref main -f apple_only=true
+```
+
+This leaves Play, the Microsoft Store and existing TestFlight builds alone.
+Apple still requires version records, listing text, a build and submission for
+review.
 
 **To cut a release**, first set the marketing version in `app/pubspec.yaml`
 and verify that commit on `main`. Then tag the same version and push it:
@@ -778,7 +789,7 @@ compiles the matrix and uploads to no store.
 | Platform | After the workflow |
 |---|---|
 | Google Play | tagged releases are production drafts; internal dispatches go live to testers at once |
-| TestFlight | build available to testers; older builds are expired automatically |
+| TestFlight | build available to testers; older builds are expired automatically except on an Apple-only dispatch |
 | App Store / Mac App Store | uploaded to App Store Connect, **not** submitted for review |
 | Microsoft Store | tagged releases go to certification; the store shows the old version until certification passes |
 

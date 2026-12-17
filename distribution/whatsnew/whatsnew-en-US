@@ -1,5 +1,1 @@
-• Choose a fixed or automatic voice bitrate. Default: 24 kbit/s.
-• Smoother audio on unstable links. Old speech is no longer sent after reconnecting.
-• Android returns calls to Bluetooth headsets when they reconnect and releases media buttons after calls.
-• iPhone and iPad: audio recovers after Siri and calls. Incoming speech no longer keeps the mic open in Pocket mode.
-• Windows and macOS: optional global shortcuts, QR image saving, and invite-link copying.
+Updated the store listing to better describe who MumbleWay is for: riders, road teams, and groups on the move. No changes to how the app works.

@@ -52,6 +52,11 @@ on:
         required: false
         default: false
         type: boolean
+      mac_only:
+        description: 'Retry only the Mac App Store upload, without touching other stores or TestFlight'
+        required: false
+        default: false
+        type: boolean
 
 # Read-only unless a job asks for more. Without this the token's rights come
 # from a repository setting, which nothing here can see or check.
@@ -211,7 +216,7 @@ jobs:
   google-play:
     name: Google Play
     needs: [version, test]
-    if: github.event_name != 'workflow_dispatch' || !inputs.apple_only
+    if: github.event_name != 'workflow_dispatch' || (!inputs.apple_only && !inputs.mac_only)
     runs-on: ubuntu-latest
     env:
       ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
@@ -388,6 +393,7 @@ jobs:
     # tagged build would upload under whatever pubspec says — which looks like
     # a working release right up until the version is read.
     needs: [version, test]
+    if: github.event_name != 'workflow_dispatch' || !inputs.mac_only
     # Match the iOS CI runner so the release uses the verified Xcode/SDK image.
     runs-on: macos-26-intel
     env:
@@ -573,7 +579,7 @@ jobs:
   msix:
     name: Windows MSIX
     needs: [version, test]
-    if: github.event_name != 'workflow_dispatch' || !inputs.apple_only
+    if: github.event_name != 'workflow_dispatch' || (!inputs.apple_only && !inputs.mac_only)
     runs-on: windows-latest
     # **Pinned, because the runner's default changed underneath this workflow.**
     #
@@ -1177,7 +1183,7 @@ jobs:
   msix-arm64:
     name: Windows MSIX (ARM64)
     needs: [version, test]
-    if: vars.ENABLE_WINDOWS_ARM64 == 'true' && (github.event_name != 'workflow_dispatch' || !inputs.apple_only)
+    if: vars.ENABLE_WINDOWS_ARM64 == 'true' && (github.event_name != 'workflow_dispatch' || (!inputs.apple_only && !inputs.mac_only))
     runs-on: windows-11-arm
     # See the `msix` job: the runner's default shell is not something to rely
     # on, and this job had the same continuation in its build step.
@@ -1304,8 +1310,10 @@ jobs:
     needs: [version, test]
     # Skippable only on a dispatch that says so. A tag claims every store got
     # the same build, so it must not be able to leave one out quietly.
-    if: github.event_name != 'workflow_dispatch' || inputs.mac_app_store
-    runs-on: macos-latest
+    if: github.event_name != 'workflow_dispatch' || inputs.mac_only || inputs.mac_app_store
+    # Match the macOS CI image. Flutter's release build still targets both
+    # architectures; verify that before signing the installer.
+    runs-on: macos-26-intel
     env:
       MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
     steps:
@@ -1474,6 +1482,8 @@ jobs:
         run: |
           set -euo pipefail
           app=$(ls -d build/macos/Build/Products/Release/*.app | head -1)
+          xcrun lipo "$app/Contents/MacOS/mumbleway" -verify_arch arm64 x86_64
+          xcrun lipo "$app/Contents/Frameworks/App.framework/App" -verify_arch arm64 x86_64
           echo "packaging $app"
           xcrun productbuild \
             --component "$app" /Applications \

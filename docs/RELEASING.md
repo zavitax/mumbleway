@@ -763,6 +763,12 @@ This leaves Play, the Microsoft Store and existing TestFlight builds alone.
 Apple still requires version records, listing text, a build and submission for
 review.
 
+If just the Mac App Store upload failed after the other stores got their
+builds, use `gh workflow run publish.yml --ref main -f mac_only=true` on the
+verified release source. This uploads only the Mac package, with a new run
+number but the same marketing version. TestFlight and the other stores are
+untouched.
+
 **To cut a release**, first set the marketing version in `app/pubspec.yaml`
 and verify that commit on `main`. Then tag the same version and push it:
 

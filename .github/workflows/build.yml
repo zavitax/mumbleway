@@ -537,7 +537,9 @@ jobs:
   macos:
     name: macOS
     needs: test
-    runs-on: macos-latest
+    # Hosted arm64 capacity repeatedly cancelled the Mac App Store job before
+    # it started. Use the same Intel image for CI and keep the output universal.
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Rust toolchain from rust-toolchain.toml
@@ -572,6 +574,9 @@ jobs:
         run: |
           flutter pub get
           flutter build macos --release
+          app=build/macos/Build/Products/Release/mumbleway.app
+          xcrun lipo "$app/Contents/MacOS/mumbleway" -verify_arch arm64 x86_64
+          xcrun lipo "$app/Contents/Frameworks/App.framework/App" -verify_arch arm64 x86_64
 
       - name: Package
         working-directory: app/build/macos/Build/Products/Release

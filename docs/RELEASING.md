@@ -699,7 +699,8 @@ workflow created while it is open.
 | Direct download | signed `.zip` | runs from wherever it is unpacked and installs nothing; this is the one SignPath signs |
 | Direct download | `.msi` | a real install: Start Menu entry, uninstall entry, upgrade in place — see 5a |
 | App Store | `.ipa` | uploaded to TestFlight first; review takes days |
-| Google Play | `.aab` | APKs are for direct install only; Play requires a bundle |
+| Google Play | `.aab` | Play generates the installable APK from the bundle |
+| Direct download | universal `.apk` | Play-signed, one file for arm64-v8a, armeabi-v7a and x86_64 |
 | Mac App Store | `.pkg` | two certificates, one for the app and one for the installer; see 2g |
 
 ### 5a. The Windows installer
@@ -775,6 +776,21 @@ A tag stages a Google Play production draft, uploads to both Apple stores,
 submits to Microsoft Store certification, and attaches build artifacts to a
 GitHub release. The tag must match the marketing version: the run number is
 the build number, not the patch version. Use a dispatch for testing.
+
+For the Android download, the publish workflow fetches the signed universal
+APK for that exact Play version code and verifies its package, version and
+architectures. To recover a missing APK without uploading to the stores again:
+
+```bash
+gh workflow run publish.yml --ref main -f android_apk_build=194
+```
+
+Use the release's actual Play version code. Download the run's
+`mumbleway-android-universal` artifact, verify its version name matches the
+release, and attach it as `mumbleway-<version>-android-universal.apk`. The same
+APK is in **Play Console → Latest releases and bundles → All app bundles →
+the matching version code → Downloads → Signed, universal APK**. CI APKs use
+a different signing key and cannot update a Play installation.
 
 Either way, store uploads run only where the matching secrets are present, and
 every job **skips cleanly without them** — so a green run can mean nothing was

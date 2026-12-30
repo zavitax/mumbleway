@@ -52,6 +52,10 @@ on:
         required: false
         default: false
         type: boolean
+      android_apk_build:
+        description: 'Download only the APK for this existing Play version code (no store uploads)'
+        type: string
+        required: false
 
 # Read-only unless a job asks for more. Without this the token's rights come
 # from a repository setting, which nothing here can see or check.
@@ -77,6 +81,7 @@ jobs:
   # ---------------------------------------------------------------------------
   version:
     name: Version
+    if: inputs.android_apk_build == ''
     runs-on: ubuntu-latest
     outputs:
       tagged: ${{ steps.v.outputs.tagged }}
@@ -127,6 +132,7 @@ jobs:
   # ---------------------------------------------------------------------------
   test:
     name: Tests
+    if: inputs.android_apk_build == ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -213,6 +219,8 @@ jobs:
     needs: [version, test]
     if: github.event_name != 'workflow_dispatch' || !inputs.apple_only
     runs-on: ubuntu-latest
+    outputs:
+      upload: ${{ steps.play_upload.outcome }}
     env:
       ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
       PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
@@ -333,6 +341,7 @@ jobs:
           fi
 
       - name: Upload to Play
+        id: play_upload
         if: steps.gate.outputs.ready == 'true' && env.PLAY_SERVICE_ACCOUNT != ''
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
@@ -377,6 +386,49 @@ jobs:
         with:
           name: mumbleway-play-bundle
           path: app/build/app/outputs/bundle/release/*.aab
+
+  # A manual recovery fetches an existing Play build without uploading again.
+  # On a tag, wait for the Play upload to commit before requesting its APK.
+  android-apk:
+    name: Android direct download
+    needs: [version, google-play]
+    if: >-
+      always() && !cancelled() && (inputs.android_apk_build != '' ||
+        (needs.version.outputs.tagged == 'true' && needs.google-play.outputs.upload == 'success'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Fetch and verify the Play-signed universal APK
+        env:
+          BUILD_NUMBER: ${{ inputs.android_apk_build || needs.version.outputs.build }}
+          VERSION_NAME: ${{ needs.version.outputs.full }}
+          PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          apk="$RUNNER_TEMP/android-universal.apk"
+          node tool/download_play_apk.mjs "$BUILD_NUMBER" "$apk"
+          build_tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)
+          "$build_tools/apksigner" verify "$apk"
+          badging=$("$build_tools/aapt2" dump badging "$apk")
+          package=$(grep '^package:' <<< "$badging")
+          expected="name='com.mumbleway.mumbleway' versionCode='$BUILD_NUMBER'"
+          if [[ "$package" != *"$expected"* || ( -n "$VERSION_NAME" && "$package" != *"versionName='$VERSION_NAME'"* ) ]]; then
+            echo "::error::The universal APK does not match the requested Android build."
+            exit 1
+          fi
+          abis=$(grep '^native-code:' <<< "$badging")
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            if [[ "$abis" != *"'$abi'"* ]]; then
+              echo "::error::The universal APK is missing $abi."
+              exit 1
+            fi
+          done
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mumbleway-android-universal
+          path: ${{ runner.temp }}/android-universal.apk
+          if-no-files-found: error
 
   # ---------------------------------------------------------------------------
   # App Store Connect — signed build to TestFlight
@@ -1511,13 +1563,11 @@ jobs:
   # ---------------------------------------------------------------------------
   # The GitHub release, for a tag.
   #
-  # **Here rather than in `build.yml`, which also has one.** That one attaches
-  # the artifacts of an ordinary push: unsigned, built for CI's own checking.
-  # These are the packages that went to the stores — the same signed bytes, so
-  # somebody who downloads from the releases page gets what the store shipped
-  # rather than a lookalike built from the same commit.
+  # Ordinary `build.yml` APKs are signed for CI. The release includes the
+  # universal APK made by Play App Signing, plus the Windows installer and
+  # other packages produced by this publish run.
   #
-  # `if: always()` with a per-job success check rather than a plain `needs`.
+  # `if: always()` lets completed artifacts through even if another job failed.
   # A publish can legitimately go half red — Apple's six-uploads-an-hour limit
   # fails TestFlight and the Mac App Store while Play and Windows carry on — and
   # a release of the three packages that did build is more use than no release
@@ -1525,8 +1575,8 @@ jobs:
   # ---------------------------------------------------------------------------
   release:
     name: GitHub release
-    if: always() && startsWith(github.ref, 'refs/tags/v')
-    needs: [version, test, google-play, testflight, msix, mac-app-store]
+    if: always() && needs.version.outputs.tagged == 'true'
+    needs: [version, test, google-play, android-apk, testflight, msix, mac-app-store]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -1553,7 +1603,7 @@ jobs:
           # `*.msi` does not also match `*.msix`; they are separate patterns on
           # purpose, and dropping either one silently ships one fewer asset.
           find artifacts -type f \
-            \( -name '*.aab' -o -name '*.ipa' -o -name '*.msi' -o -name '*.msix' \
+            \( -name '*.apk' -o -name '*.aab' -o -name '*.ipa' -o -name '*.msi' -o -name '*.msix' \
                -o -name '*.pkg' -o -name '*.zip' \) \
             -exec cp {} release/ \;
           # Named for the version, so a downloaded file still says what it is
@@ -1580,9 +1630,10 @@ jobs:
           {
             echo "**Version ${{ needs.version.outputs.full }}** — build ${{ github.run_number }}."
             echo
-            echo "The packages below are the ones submitted to the stores by this"
-            echo "run, signed identically. The iOS build is distributed through"
-            echo "TestFlight and the App Store; the \`.ipa\` here is for reference."
+            echo "For direct installs, use the Android universal \`.apk\` or the Windows x64 \`.msi\` when listed below."
+            echo "The APK is signed by Google Play and covers arm64-v8a, armeabi-v7a and x86_64."
+            echo "The Windows MSI can be installed without the Microsoft Store and may show a SmartScreen warning."
+            echo "The iOS build is distributed through TestFlight and the App Store; the \`.ipa\` here is for reference."
             echo
             if [ -n "$previous" ]; then
               echo "## Changes since $previous"

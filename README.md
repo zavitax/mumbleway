@@ -13,6 +13,9 @@ Windows · macOS · iOS · iPadOS · Android phones and tablets.
 it does, what it costs you, and where it stops working, with screenshots.
 Also in [Russian](https://zavitax.github.io/mumbleway/ru/).
 
+**[Direct downloads](https://github.com/zavitax/mumbleway/releases/latest)** —
+open **Assets** for the universal Android APK or the Windows x64 MSI installer.
+
 ## What it is
 
 A Bluetooth intercom pairs riders together and holds them within a few hundred

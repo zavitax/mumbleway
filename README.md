@@ -84,7 +84,7 @@ audio logic is unit-testable without a device or a UI.
 |---|---|---|
 | 1 | Connect to public and saved private servers | `session/`, servers persisted via `shared_preferences`, identity certificate in `net/tls.rs` |
 | 2 | Noise cancellation for a helmet | `audio/denoise.rs`, `audio/dsp.rs` |
-| 3 | Reliable reconnect except on user disconnect | `session/reconnect.rs`, `session/mod.rs` |
+| 3 | Automatic retries after a recoverable disconnect | `session/reconnect.rs`, `session/mod.rs` |
 | 4 | Modern, intuitive UI | `app/lib/` — Material 3, oversized controls |
 | 5 | Five platforms | one Rust core + one Flutter UI; cpal covers all backends |
 | 6 | Status indication | `ConnectionState` → `widgets/status_badge.dart` |
@@ -276,29 +276,20 @@ stays muted for a 150 ms warm-up (`WARMUP_BLOCKS`).
 
 ## Reconnection
 
-Everything except a user-initiated disconnect is retried, including ping
-timeouts. The interval is a flat **10 s**, not a growing one.
+After a recoverable disconnect, including a ping timeout, the first five
+retries each wait **10 s**, and subsequent retries wait **15 s**. A manual
+disconnect stops automatic retries.
 
-Backoff exists to spare a struggling server, but this is a voice client for a
-small group, and a rider who has been out of signal for a while is exactly the
-person a lengthening delay punishes most — the wait would be longest at the
-moment coverage returns. A fixed interval is also something the countdown can
-state honestly. When the OS reports connectivity is back the pending retry is
-cancelled outright, so the common case does not wait at all.
+Each wait has **±1 s** of jitter to spread out retries when a group drops
+together, as it would during a server restart.
 
-Each attempt lands within **±1 s** of the interval, so a group that all dropped
-together — which is what a server restart looks like — returns spread over a
-two-second window instead of in lockstep. The jitter is an absolute amount
-rather than a fraction of the delay: the spread needed to break up a stampede
-is the same whatever the interval, and it keeps the ceiling from silently
-scaling it. The ceiling bounds the curve, not the jitter; clamping the jittered
-value would chop off the upper half and leave every client landing at or below
-the interval, which is the lockstep it exists to prevent.
+When the operating system reports a network change, the app probes connections
+that are still open over TCP and UDP. A session that is already reconnecting
+keeps its countdown, even if coverage comes back sooner. This avoids extra
+connection attempts when the network repeatedly drops and returns.
 
-The UI counts the interval down rather than printing it once, and the dialing
-cue repeats every 4 s throughout, so "still trying" is audible without looking
-at the screen. The mechanism still supports growth for a caller with a
-different server population; only the default is flat.
+The UI shows the countdown to the next attempt, and the dialing cue repeats
+every 4 s throughout, so "still trying" is audible without looking at the screen.
 
 Ping timeout is detected as 15 s of total silence from the server
 (`SERVER_SILENCE_TIMEOUT`, three missed pings at a 5 s interval; Mumble itself

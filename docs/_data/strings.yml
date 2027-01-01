@@ -341,9 +341,9 @@ en:
       desc: >-
         A road passing through a tunnel, in three stages. Before it there is
         coverage and the conversation works. Inside there is no data and no
-        voice at all — the honest limitation. On the far side the app
-        reconnects on its own and plays the backlog off faster than real time
-        rather than leaving everybody a second behind.
+        voice at all. On the far side the conversation resumes after a
+        successful scheduled retry. The closely spaced packets show how the
+        elastic buffer catches up when playback falls behind.
       # Short on purpose. SVG text does not wrap, so anything that needs a
       # second line needs a split point chosen per language — which is a thing
       # that silently stops being right the moment a word changes. The
@@ -354,12 +354,12 @@ en:
       inside: no data
       inside_note: nothing gets through
       after: back on the air
-      after_note: reconnects, and catches up
+      after_note: after a successful retry
       caption: >-
-        This is the defining weakness and no setting fixes it. What the app does
-        do is come back on its own and catch up rather than leaving the whole
-        group permanently a second behind — but while there is no data there is
-        no voice, and that is exactly where an intercom would still be working.
+        When coverage returns, the app continues the countdown to its next
+        attempt. The elastic buffer can catch up on audio it has already
+        received. While there is no data there is no voice, and an intercom
+        would still be working.
 
 ru:
   html_lang: ru
@@ -678,19 +678,19 @@ ru:
       title: Что происходит, когда пропадает связь
       desc: >-
         Дорога через тоннель, показанная в три этапа. До него связь есть и
-        разговор идёт. Внутри нет ни данных, ни голоса — и это честное
-        ограничение. На выходе приложение переподключается само и проигрывает
-        накопившееся быстрее обычного, а не оставляет всех отставать на
-        секунду.
+        разговор идёт. Внутри нет ни данных, ни голоса. После выхода из
+        тоннеля разговор возобновляется, когда очередная попытка подключения
+        удаётся. Пакеты, нарисованные ближе друг к другу, показывают, как
+        эластичный буфер сокращает задержку воспроизведения.
       heading: НЕТ СВЯЗИ — НЕТ РАЗГОВОРА
       before: связь есть
       before_note: разговор идёт
       inside: данных нет
       inside_note: не проходит ничего
       after: снова в эфире
-      after_note: переподключается и догоняет
+      after_note: после удачной попытки
       caption: >-
-        Это главная слабость, и никакой настройкой она не лечится. Приложение
-        возвращается само и догоняет, а не оставляет всю группу навсегда
-        отставать на секунду, — но пока нет данных, нет и голоса, и именно
-        здесь интерком продолжал бы работать.
+        Даже когда сигнал возвращается, отсчёт до следующей попытки
+        продолжается. Эластичный буфер может быстрее воспроизвести уже
+        полученный звук. Пока нет данных, голоса тоже нет — а интерком в этот
+        момент продолжал бы работать.

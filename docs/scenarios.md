@@ -106,10 +106,11 @@ problem. Music speaking for you still is.
 
 <div class="panel warn">
 <p><strong>No signal, no conversation.</strong> A tunnel, a valley, a mountain
-pass, a border where your data plan quietly stops. The app reconnects on its
-own when the link comes back, and the elastic buffer catches you up rather than
-leaving everybody a second behind — but while there is no data there is no
-voice, and an intercom would still have been working.</p>
+pass, a border where your data plan quietly stops. If the connection drops the
+app retries on a countdown. After coverage returns, the next successful
+attempt brings you back. If playback has fallen behind, the elastic buffer can
+catch up on audio it already has. While there is no data there is no voice, and
+an intercom would still have been working.</p>
 </div>
 
 {% include fig-tunnel.svg lang=page.lang %}

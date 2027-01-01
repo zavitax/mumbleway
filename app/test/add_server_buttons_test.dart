@@ -17,7 +17,7 @@ import 'package:mumbleway/state/app_state.dart';
 /// member for that reason.
 ///
 /// So the assertion is not "it fits on one line", which is false on a narrow
-/// phone in either language and would fail for the wrong reason. It is that the
+/// phone and would fail for the wrong reason. It is that the
 /// width available is at least the width of the longest single word, which is
 /// exactly the condition for never having to break inside one.
 /// `RenderParagraph.getMinIntrinsicWidth` is that longest-word width, so this
@@ -53,7 +53,7 @@ void main() {
   // and they are where the widest labels come from.
   for (final scale in const [1.0, 1.3, 1.6, 2.0]) {
     for (final width in const [320.0, 360.0, 420.0, 900.0]) {
-      for (final locale in const [Locale('ru'), Locale('en')]) {
+      for (final locale in AppState.supportedLocales) {
         final name =
             'no mid-word break: ${locale.languageCode} '
             '${width.toInt()}dp at x$scale';

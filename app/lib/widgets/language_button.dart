@@ -20,9 +20,9 @@ class LanguageButton extends StatelessWidget {
   static const _flags = {
     'en': 'assets/flags/us.png',
     'ru': 'assets/flags/ru.png',
+    'de': 'assets/flags/de.png',
   };
-  static const _codes = {'en': 'EN', 'ru': 'RU'};
-  static const _names = {'en': 'English', 'ru': 'Русский'};
+  static const _names = {'en': 'English', 'ru': 'Русский', 'de': 'Deutsch'};
 
   @override
   Widget build(BuildContext context) {
@@ -41,16 +41,16 @@ class LanguageButton extends StatelessWidget {
     final current = Localizations.localeOf(context).languageCode;
     final locales = AppState.supportedLocales;
     final index = locales.indexWhere((l) => l.languageCode == current);
-    final next =
-        locales[(index < 0 ? 0 : index + 1) % locales.length].languageCode;
+    final next = locales[(index + 1) % locales.length];
+    final nextCode = next.languageCode;
 
     final flag = _flags[current];
     return Tooltip(
       message:
           '${L.of(context).language}: ${_names[current] ?? current}'
-          '\n${L.of(context).switchToLanguage(_names[next] ?? next)}',
+          '\n${L.of(context).switchToLanguage(_names[nextCode] ?? nextCode)}',
       child: InkWell(
-        onTap: state.cycleLocale,
+        onTap: () => state.setLocale(next),
         borderRadius: BorderRadius.circular(8),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -71,7 +71,7 @@ class LanguageButton extends StatelessWidget {
                 ),
               const SizedBox(width: 6),
               Text(
-                _codes[current] ?? current.toUpperCase(),
+                current.toUpperCase(),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,

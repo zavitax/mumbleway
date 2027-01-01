@@ -397,9 +397,9 @@ So when something model-shaped behaves differently between the two, suspect this
 before suspecting the file. And **run the debug suite** — it is the one that can
 see this class of fault, and it is what CI runs.
 
-New user-facing strings need keys in **both** `app_en.arb` and `app_ru.arb`,
-with genuine Russian: a test fails on a key that is missing from one file or
-identical in both. Run `flutter gen-l10n` after editing them.
+New user-facing strings need keys in **every** `app_*.arb`, with genuine
+translations. Edit the ARB files by hand, keeping the placeholder names from
+`app_en.arb`. Run `flutter gen-l10n` and commit the regenerated Dart files.
 
 ### "вычитай сайт" — the standing proof-reading pass
 
@@ -575,8 +575,8 @@ Things that are easy to reach for and should not be:
   JSON value quoted as one string inside a plist array.
 - **And that write only lands if the app is not already running.** Setting
   `flutter.mumbleway.locale` under a live app changes nothing — SharedPreferences
-  read it at startup. Set it before the first launch, or just tap the flag
-  button, which is a one-tap toggle because there are only two languages.
+  read it at startup. Set it before the first launch, or tap the flag button
+  until the app shows the language you want.
 - **`xcrun simctl openurl booted "mumble://user@host:64738/"`** fills in the
   add-server form without any tapping at all, which is often enough on its own.
 - **`idb ui swipe` takes four coordinates, and three is not an error.** `swipe

@@ -772,14 +772,20 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-A tag stages a Google Play production draft, uploads to both Apple stores,
-submits to Microsoft Store certification, and attaches build artifacts to a
-GitHub release. The tag must match the marketing version: the run number is
-the build number, not the patch version. Use a dispatch for testing.
+A tag starts the store jobs: a Google Play production draft, uploads to both
+Apple stores, and a Microsoft Store certification submission. The tag must
+match the marketing version: the run number is the build number, not the patch
+version. Use a dispatch for testing.
 
-For the Android download, the publish workflow fetches the signed universal
-APK for that exact Play version code and verifies its package, version and
-architectures. To recover a missing APK without uploading to the stores again:
+The GitHub release is a separate outcome. It is published as latest only when
+that run supplies both the verified Play-signed universal APK and the matching
+Windows x64 MSI. Optional packages are attached when available. Check the
+individual jobs for store submission status.
+
+The workflow fetches the APK for the exact Play version code and verifies its
+package, version and architectures. If it was not ready when the tagged run
+checked, re-run the **Android direct download** job after Play generates it.
+To recover an APK for an already public release without another store upload:
 
 ```bash
 gh workflow run publish.yml --ref main -f android_apk_build=194

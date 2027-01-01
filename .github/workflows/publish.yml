@@ -219,8 +219,6 @@ jobs:
     needs: [version, test]
     if: github.event_name != 'workflow_dispatch' || !inputs.apple_only
     runs-on: ubuntu-latest
-    outputs:
-      upload: ${{ steps.play_upload.outcome }}
     env:
       ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
       PLAY_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
@@ -341,7 +339,6 @@ jobs:
           fi
 
       - name: Upload to Play
-        id: play_upload
         if: steps.gate.outputs.ready == 'true' && env.PLAY_SERVICE_ACCOUNT != ''
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
@@ -388,13 +385,14 @@ jobs:
           path: app/build/app/outputs/bundle/release/*.aab
 
   # A manual recovery fetches an existing Play build without uploading again.
-  # On a tag, wait for the Play upload to commit before requesting its APK.
+  # On a tag, give Play its chance to ingest the bundle first. The exact APK
+  # can exist even if a later part of the store submission failed.
   android-apk:
     name: Android direct download
-    needs: [version, google-play]
+    needs: [version, test, google-play]
     if: >-
       always() && !cancelled() && (inputs.android_apk_build != '' ||
-        (needs.version.outputs.tagged == 'true' && needs.google-play.outputs.upload == 'success'))
+        (needs.version.outputs.tagged == 'true' && needs.test.result == 'success'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -1563,15 +1561,9 @@ jobs:
   # ---------------------------------------------------------------------------
   # The GitHub release, for a tag.
   #
-  # Ordinary `build.yml` APKs are signed for CI. The release includes the
-  # universal APK made by Play App Signing, plus the Windows installer and
-  # other packages produced by this publish run.
-  #
-  # `if: always()` lets completed artifacts through even if another job failed.
-  # A publish can legitimately go half red — Apple's six-uploads-an-hour limit
-  # fails TestFlight and the Mac App Store while Play and Windows carry on — and
-  # a release of the three packages that did build is more use than no release
-  # at all. What did not build is simply absent, and the notes say so.
+  # Require both direct installers. Store outcomes are recorded by their own
+  # jobs; `always()` lets us collect the installers even if a submission failed.
+  # Other packages from the run can still be attached when available.
   # ---------------------------------------------------------------------------
   release:
     name: GitHub release
@@ -1589,37 +1581,46 @@ jobs:
         with:
           path: artifacts
 
-      - name: Collect what actually built
-        id: collect
+      - name: Require both direct installers and collect release assets
+        env:
+          RELEASE_VERSION: ${{ needs.version.outputs.full }}
+          BUILD_NUMBER: ${{ needs.version.outputs.build }}
         run: |
           set -euo pipefail
+
+          # Windows Installer uses major.minor.build, not the marketing patch.
+          IFS=. read -r major minor _ <<< "$RELEASE_VERSION"
+          msi_version="$((10#$major)).$((10#$minor)).$BUILD_NUMBER"
+          apk="artifacts/mumbleway-android-universal/android-universal.apk"
+          msi="artifacts/mumbleway-windows-msi/mumbleway-$msi_version-x64.msi"
+
+          missing=0
+          for installer in "$apk" "$msi"; do
+            if [[ ! -f "$installer" || ! -s "$installer" ]]; then
+              echo "::error::Missing required installer: $installer"
+              missing=1
+            fi
+          done
+          if [[ "$missing" == 1 ]]; then
+            echo "::error::Both installers are required before publishing the GitHub release."
+            exit 1
+          fi
+
           mkdir -p release
-          # The `.zip` and the `.msi` are the two Windows assets a reader can
-          # actually use: the zip runs in place, the installer installs. Both
-          # belong on the release page rather than only in a workflow run's
-          # artifacts, which expire. The `.msix` is here for completeness and
-          # cannot be installed by hand -- Partner Center re-signs it.
-          #
-          # `*.msi` does not also match `*.msix`; they are separate patterns on
-          # purpose, and dropping either one silently ships one fewer asset.
+          cp "$apk" "$msi" release/
+          # Only the required installers can supply .apk and .msi files.
+          # The optional Store .msix is for reference; Partner Center re-signs it.
           find artifacts -type f \
-            \( -name '*.apk' -o -name '*.aab' -o -name '*.ipa' -o -name '*.msi' -o -name '*.msix' \
+            \( -name '*.aab' -o -name '*.ipa' -o -name '*.msix' \
                -o -name '*.pkg' -o -name '*.zip' \) \
             -exec cp {} release/ \;
           # Named for the version, so a downloaded file still says what it is
           # once it is out of the browser and in a downloads folder.
           for f in release/*; do
-            [ -e "$f" ] || continue
             base=$(basename "$f")
-            mv "$f" "release/mumbleway-${{ needs.version.outputs.full }}-${base}"
+            mv "$f" "release/mumbleway-$RELEASE_VERSION-$base"
           done
-          ls -lh release || true
-          count=$(find release -type f | wc -l)
-          echo "count=$count" >> "$GITHUB_OUTPUT"
-          if [ "$count" -eq 0 ]; then
-            echo "::error::No packages built; refusing to publish an empty release."
-            exit 1
-          fi
+          ls -lh release
 
       - name: Write the changelog
         id: notes
@@ -1630,7 +1631,7 @@ jobs:
           {
             echo "**Version ${{ needs.version.outputs.full }}** — build ${{ github.run_number }}."
             echo
-            echo "For direct installs, use the Android universal \`.apk\` or the Windows x64 \`.msi\` when listed below."
+            echo "For direct installs, use the Android universal \`.apk\` or the Windows x64 \`.msi\` below."
             echo "The APK is signed by Google Play and covers arm64-v8a, armeabi-v7a and x86_64."
             echo "The Windows MSI can be installed without the Microsoft Store and may show a SmartScreen warning."
             echo "The iOS build is distributed through TestFlight and the App Store; the \`.ipa\` here is for reference."
@@ -1650,6 +1651,7 @@ jobs:
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           files: release/*
+          fail_on_unmatched_files: true
           body_path: NOTES.md
           # A full release: not a draft, not a pre-release, and the one the
           # repository points at.

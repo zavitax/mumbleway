@@ -6,7 +6,7 @@ description: What MumbleWay does with your voice, and what it does not.
 ---
 
 **MumbleWay** — voice for bikers.
-Developer: Ilya Melamed. Last updated: 18 September 2026.
+Developer: Ilya Melamed. Last updated: 1 January 2027.
 
 ## The short version
 
@@ -40,9 +40,9 @@ for the fraction of a second it takes to process and send.
 ## What is kept on your device
 
 - **Your server list** — names, addresses, ports and usernames you entered.
-- **Server passwords**, if you saved any. These are kept in the platform's own
-  protected storage (Keychain on Apple devices, the Android Keystore), separate
-  from the rest of the list.
+- **Server passwords**, if you saved any. MumbleWay stores them with the server
+  list in its local preferences. The app does not encrypt this local copy
+  separately.
 - **A client certificate**, generated on your device the first time the app
   runs. Mumble servers use it to recognise you as the same person returning. It
   never leaves the device except as part of connecting to a server.
@@ -50,20 +50,25 @@ for the fraction of a second it takes to process and send.
   identity changes.
 - **Your settings** — audio devices, noise profile, language, and so on.
 
-Deleting the app removes all of it.
+## Server-list sync and system backups
 
-## Optional cloud sync
+- **iCloud sync (iPhone, iPad and Mac).** When iCloud is available, MumbleWay
+  syncs the server list and some settings through your Apple Account by default.
+  The synced copy of your passwords is stored separately from that list in
+  iCloud Keychain. The local copy stays in the app's preferences. You can turn
+  off this sync in MumbleWay's settings.
+- **iCloud Backup (iPhone and iPad).** If it is on, Apple may include the app's
+  local preferences, including saved server passwords, in your device backup.
+  This can happen even when MumbleWay's sync is off.
+- **Android system backup.** If it is on, Android can include the server list,
+  saved passwords and other app preferences in a backup to your Google Account.
+  Android's system settings control this backup independently of MumbleWay.
+- **Windows.** MumbleWay offers no automatic server-list sync. You can export
+  the list to a file.
 
-If you turn on server-list sync in Settings, your list is stored **in your own
-cloud account**, not in ours:
-
-- **iPhone, iPad, Mac** — Apple iCloud, under your Apple Account.
-- **Android** — Google's Android Backup Service, under your Google Account.
-- **Windows** — no sync is offered. Export to a file if you want a copy.
-
-The developer has no access to any of it. Apple's and Google's own privacy
-policies govern what they do with data in your account. Turning the setting off
-stops further syncing.
+The developer has no access to these cloud copies. Apple's and Google's privacy
+policies apply to data in your account. Turning off sync in MumbleWay or
+uninstalling the app does not delete existing backups.
 
 ## Network connections the app makes
 
@@ -211,9 +216,8 @@ including children.
 ## Your rights
 
 The developer holds no personal data about you, so there is nothing to request,
-correct or delete from us. Data on your device is under your control: delete the
-app, or use the in-app controls described above. Data in your iCloud or Google
-account is under the terms of those accounts.
+correct or delete from us. You can remove saved servers and their passwords in
+MumbleWay. Use your Apple or Google account settings to manage cloud copies.
 
 ## Changes
 

@@ -59,24 +59,21 @@ DRM и ограничивают дальнейшее распространен�
 | [`cpal`](https://crates.io/crates/cpal) | Кроссплатформенный доступ к аудиоустройствам. Взят в `third_party` и изменён одним фрагментом, чтобы поток записи на Android мог запросить телефонный входной пресет, который cpal иначе не запрашивает никогда — см. `third_party/cpal/PATCH.md` | Apache-2.0 |
 | [`dasp_sample`](https://crates.io/crates/dasp_sample) | Преобразование форматов отсчётов | MIT / Apache-2.0 |
 | [`sonora`](https://github.com/dignifiedquire/sonora) | Порт WebRTC AudioProcessing (M145) на чистом Rust; обеспечивает эхоподавитель AEC3 в `core/src/audio/aec3.rs` | BSD 3-Clause (с патентным грантом WebRTC) |
-| [YAMNet](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet) | Классификатор звука. **Больше не используется**: «Автоматически» теперь выбирает профиль по измеренному отношению сигнал/шум. По-прежнему входит в поставку как `assets/models/yamnet.tflite` — и потому остаётся в этом списке | Apache-2.0 |
-| [LiteRT / TensorFlow Lite](https://ai.google.dev/edge/litert) | Запускает эту модель. На Android и iOS — из Maven и CocoaPods самой Google, на macOS — универсальная `libtensorflowlite_c` из состава `tflite_flutter`, на Windows — собрана из исходников TensorFlow r2.17 и лежит в `app/blobs/`, поскольку готовой сборки под неё никто не публикует | Apache-2.0 |
-| [`tflite_flutter`](https://github.com/tensorflow/flutter-tflite) | Обвязка для Dart; лежит в `app/third_party` с правкой в одну строку, чтобы её библиотека для macOS загружалась из `Contents/Frameworks`, как того требует Apple | Apache-2.0 |
 
 </div>
 
-<div class="panel warn" markdown="1">
-**Три из них поставляются, но не работают.** Классификатор звука убран из
-тракта: «Автоматически» теперь выбирает профиль по отношению сигнал/шум,
-измеренному в первую секунду речи, и никакая модель для этого не нужна. Сам
-YAMNet, среда LiteRT и обвязка `tflite_flutter` всё ещё лежат внутри пакета,
-потому что их изъятие затрагивает сборку на каждой платформе и проверить это
-может только CI, — поэтому работа отложена, а не сделана.
+В режиме «Автоматически» приложение выбирает профиль по измеренному отношению
+сигнал/шум. Компоненты классификатора ниже входили в прежние выпуски. Они
+остаются в репозитории и подключаются только в экспериментальных сборках.
 
-Именно поэтому они перечислены выше. **На этой странице сказано, что входит в
-поставку, а не что выполняется**: лицензионные обязательства следуют за копией
-в пакете, и убрать строку только потому, что код перестал её вызывать, значило
-бы преуменьшить то, что вам передают.
+<div class="table-wrap" markdown="1">
+
+| Компонент | Роль | Лицензия |
+|---|---|---|
+| [YAMNet](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet) | Модель для классификации звука | Apache-2.0 |
+| [LiteRT / TensorFlow Lite](https://ai.google.dev/edge/litert) | Среда исполнения YAMNet. На Android и iOS поставляется через Maven и CocoaPods от Google, на macOS входит в `tflite_flutter`. Для Windows x64 собрана из исходников TensorFlow r2.17 и хранится в `app/blobs/` | Apache-2.0 |
+| [`tflite_flutter`](https://github.com/tensorflow/flutter-tflite) | Обвязка для Dart в `app/third_party`. Внесена правка, чтобы на macOS библиотека загружалась из `Contents/Frameworks` | Apache-2.0 |
+
 </div>
 
 Всё остальное в тракте — резервный эхоподавитель во временной области

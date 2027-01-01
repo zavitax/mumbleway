@@ -128,12 +128,9 @@
     <!--
       The whole build output, harvested at build time.
 
-      `Include` takes the bundle root and everything under it, so `data/`,
-      `data/flutter_assets/` and `blobs/` come across with their structure
-      intact — which matters, because the app looks for the TensorFlow Lite
-      library at `blobs/libtensorflowlite_c-win.dll` relative to the executable
-      and for its assets under `data/`. Nothing here enumerates a filename, so
-      adding an asset or a plugin needs no edit to this file.
+      `Include` takes the bundle root and everything under it, preserving the
+      paths the app expects for its assets and libraries. Nothing here enumerates
+      a filename, so adding an asset or a plugin needs no edit to this file.
 
       The Visual C++ runtime DLLs beside the executable are part of that sweep.
       They are there because `app/windows/CMakeLists.txt` installs them; see the

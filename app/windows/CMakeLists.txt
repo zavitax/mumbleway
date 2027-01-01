@@ -107,24 +107,24 @@ install(FILES "${AOT_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   CONFIGURATIONS Profile;Release
   COMPONENT Runtime)
 
-# The TensorFlow Lite C library the background classifier loads.
-#
-# `tflite_flutter`'s binding looks for it beside the executable at
-# `blobs/libtensorflowlite_c-win.dll` (see bindings.dart), and upstream ships no
-# prebuilt for Windows or Linux -- its README says the .dll "needs to be built".
-# So this one was built here from the TensorFlow r2.17 tree with CMake and Ninja,
-# and the block below is upstream's own documented install step.
-install(
-  FILES "${CMAKE_CURRENT_SOURCE_DIR}/../blobs/libtensorflowlite_c-win.dll"
-  DESTINATION "${INSTALL_BUNDLE_DATA_DIR}/../blobs/"
-  COMPONENT Runtime)
+# Flutter derives the FFI plugin list from the resolved pubspec. Use that same
+# selection for the DLL we bundle ourselves. The Dart binding expects blobs/
+# beside the executable. Drop a stale copy when switching back to a normal build.
+if("tflite_flutter" IN_LIST FLUTTER_FFI_PLUGIN_LIST)
+  install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../blobs/libtensorflowlite_c-win.dll"
+    DESTINATION "${INSTALL_BUNDLE_LIB_DIR}/blobs"
+    COMPONENT Runtime)
+else()
+  install(CODE "
+    file(REMOVE \"${INSTALL_BUNDLE_LIB_DIR}/blobs/libtensorflowlite_c-win.dll\")
+    " COMPONENT Runtime)
+endif()
 
 # The Visual C++ runtime, beside the executable.
 #
 # **Without this the bundle is not self-contained, and the way it fails is
-# quiet.** Every binary here imports `MSVCP140.dll` and `VCRUNTIME140.dll` --
-# the exe, the engine, all three plugins and the TensorFlow Lite blob -- and
-# Windows does not ship them. It ships only the UCRT (`api-ms-win-crt-*`, part
+# quiet.** The app, engine and plugins need `MSVCP140.dll` and `VCRUNTIME140.dll`,
+# and Windows does not ship them. It ships only the UCRT (`api-ms-win-crt-*`, part
 # of the OS since Windows 10), which is why the missing half went unnoticed:
 # any machine with Visual Studio, or with almost any other native application
 # installed, already has the redistributable and starts the app fine. A clean

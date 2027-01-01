@@ -5,10 +5,30 @@ and **the first build turned out to export nothing at all**. See "The DLL that
 exported nothing" — it is the trap most likely to be walked into again, because
 every part of it looks like success.
 
-With that fixed, **the classifier is confirmed running on Windows**. What
-follows is kept as the procedure for checking it again, not as an open question.
+With that fixed, the classifier ran on Windows in the 2026-08-11 build.
+The measurements below are from that build. The current app has no classifier
+caller, and normal builds omit the model and TensorFlow Lite.
 
 **Not a site page.** No front matter, so Jekyll leaves it alone.
+
+## Opt in to bundling YAMNet for experiments
+
+For a local experiment, create `app/pubspec_overrides.yaml` (or add to its
+existing `dependency_overrides`):
+
+```yaml
+dependency_overrides:
+  mumbleway_yamnet:
+    path: assets/models
+```
+
+From `app/`, run `flutter clean` and `flutter pub get` before building. Flutter
+then includes the vendored `tflite_flutter` plugin and the model at
+`packages/mumbleway_yamnet/yamnet.tflite` in the asset bundle. The Windows DLL
+is x64 only. Including these files does not enable inference in the app.
+
+To return to the default build, remove the override and repeat those commands.
+The override is local; commit only the default `pubspec.lock`.
 
 ## What is done
 

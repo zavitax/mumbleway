@@ -57,24 +57,21 @@ The parts that do the actual work.
 | [`cpal`](https://crates.io/crates/cpal) | Cross-platform audio device access. Vendored under `third_party` and patched in one hunk so an Android capture stream can ask for the telephony input preset, which cpal otherwise never requests — see `third_party/cpal/PATCH.md` | Apache-2.0 |
 | [`dasp_sample`](https://crates.io/crates/dasp_sample) | Sample format conversion | MIT / Apache-2.0 |
 | [`sonora`](https://github.com/dignifiedquire/sonora) | Pure-Rust port of WebRTC's AudioProcessing (M145), providing the AEC3 echo canceller in `core/src/audio/aec3.rs` | BSD 3-Clause (with WebRTC patent grant) |
-| [YAMNet](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet) | A sound classifier. **No longer used** — *Automatic* now picks its profile from the measured signal-to-noise ratio instead. Still shipped as `assets/models/yamnet.tflite` and so still listed here | Apache-2.0 |
-| [LiteRT / TensorFlow Lite](https://ai.google.dev/edge/litert) | Runs that model. From Google's own Maven and CocoaPods on Android and iOS; the universal `libtensorflowlite_c` inside `tflite_flutter` on macOS; on Windows built from the TensorFlow r2.17 source and vendored at `app/blobs/`, because upstream publishes no binary for it | Apache-2.0 |
-| [`tflite_flutter`](https://github.com/tensorflow/flutter-tflite) | The Dart binding, vendored under `app/third_party` and patched in one line so its macOS library loads from `Contents/Frameworks`, where Apple requires it | Apache-2.0 |
 
 </div>
 
-<div class="panel warn" markdown="1">
-**Three of those are shipped and unused.** The sound classifier was removed
-from the capture chain: *Automatic* now chooses its profile from the
-signal-to-noise ratio it measures in the first second of speech, which needs no
-model. YAMNet, the LiteRT runtime and the `tflite_flutter` binding are still
-inside the package because taking them out touches every platform's build and
-nothing but CI can check it, so it is queued rather than done.
+*Automatic* chooses its profile from the measured signal-to-noise ratio.
+The following classifier components are kept in the source tree for opt-in
+research builds and were bundled in older releases.
 
-They are listed above for exactly that reason. **This page says what is
-distributed, not what is running** — a licence obligation follows the copy in
-the package, and removing a row because the code stopped calling it would
-understate what you are being given.
+<div class="table-wrap" markdown="1">
+
+| Component | Role | Licence |
+|---|---|---|
+| [YAMNet](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet) | Sound classifier model | Apache-2.0 |
+| [LiteRT / TensorFlow Lite](https://ai.google.dev/edge/litert) | Runtime for YAMNet. From Google's Maven and CocoaPods on Android and iOS; bundled with `tflite_flutter` on macOS; built from TensorFlow r2.17 and vendored at `app/blobs/` for Windows x64 | Apache-2.0 |
+| [`tflite_flutter`](https://github.com/tensorflow/flutter-tflite) | Dart binding, vendored under `app/third_party` with a patch so its macOS library loads from `Contents/Frameworks` | Apache-2.0 |
+
 </div>
 
 Everything else in the capture chain — the fallback time-domain echo

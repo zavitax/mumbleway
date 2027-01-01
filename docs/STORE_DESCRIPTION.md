@@ -117,7 +117,7 @@ BUILT FOR A BIKE
 FOR WHEN YOU ARE NOT LOOKING AT THE SCREEN
 • A floating window over your navigation app on Android, Picture in Picture on iPhone and iPad, a panel on Mac.
 • A falling two-tone when the connection drops and a rising one when it returns — you learn from the headset, not from silence.
-• Automatic reconnection unless you disconnected yourself: every ten seconds with a countdown, and at once when signal returns.
+• The app checks open connections when the network changes. After a drop it retries automatically when the countdown ends, even if signal returns sooner.
 • Audio keeps running with the screen locked and the phone in a pocket.
 
 TALKING TO PEOPLE
@@ -183,7 +183,7 @@ MumbleWay подключается к любому: к серверу друга
 КОГДА ВЫ НЕ СМОТРИТЕ НА ЭКРАН
 • Плавающее окно поверх навигации на Android, «картинка в картинке» на iPhone и iPad, панель на Mac.
 • Нисходящий сигнал, когда связь оборвалась, и восходящий, когда вернулась, — вы узнаёте об этом из гарнитуры, а не из тишины.
-• Автоматическое переподключение, если вы не отключились сами: раз в десять секунд с отсчётом и сразу, как связь вернётся.
+• При смене сети приложение проверяет открытые соединения. После обрыва оно само пытается подключиться снова по окончании отсчёта, даже если сигнал вернулся раньше.
 • Звук работает с заблокированным экраном и телефоном в кармане.
 
 РАЗГОВОР С ЛЮДЬМИ

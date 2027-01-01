@@ -29,23 +29,14 @@
 //! `Ignoring connection: … (Global ban)` while its ban list is empty, because
 //! an autoban is not a ban.
 //!
-//! Where this schedule stands against that rule is worth stating plainly
-//! rather than implying: an attempt at zero and then ten seconds apart to the
-//! minute, fifteen after, is **eleven attempts inside the server's two-minute
-//! window** — one over its default. [`BackoffPolicy::attempts_within`]
-//! computes it and a test pins the number, so a future change to the schedule
-//! has to look at it.
+//! At the nominal intervals there are ten attempts in two minutes, counting
+//! the connection attempt that started the retry sequence. That is exactly
+//! Murmur's default limit. [`BackoffPolicy::attempts_within`] and its test
+//! pin this count without jitter.
 //!
-//! That is a deliberate trade and not an oversight, for two reasons. The
-//! attempts a rider makes from a dead spot **never reach the server**, so the
-//! server never counts them — the case this schedule exists for is exactly the
-//! case the rule cannot see. And where every attempt does reach a server that
-//! is up and refusing, five minutes of being told to wait is survivable, while
-//! a rider waiting minutes between attempts at the roadside is not.
-//!
-//! The first attempt is immediate, the countdown states the wait honestly, and
-//! the reconnect is cancelled outright when the OS reports connectivity is
-//! back — so the common case, a short gap, waits for none of this.
+//! Operating-system network events only probe sessions that are still
+//! connected. A reconnecting session waits for its next scheduled attempt,
+//! even if coverage has already returned.
 //!
 //! A second of jitter is added either side, so a room full of clients that all
 //! dropped together — which is what happens when a server restarts — spread
@@ -228,8 +219,10 @@ impl ReconnectState {
         Some(delay)
     }
 
-    /// Called when the OS reports connectivity returned; collapses the backoff so
-    /// the next attempt happens almost immediately.
+    /// Resets the retry counter unless reconnection has been stopped.
+    ///
+    /// This does not interrupt an existing wait. Production sessions leave
+    /// this unused so network notifications do not change the retry schedule.
     pub fn on_network_available(&mut self) {
         if !self.stopped_by_user {
             self.attempt = 0;

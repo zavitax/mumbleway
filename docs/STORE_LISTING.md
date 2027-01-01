@@ -62,7 +62,7 @@ caveat and the office-tuning contrast are stated in one breath, and it may suit
 a store that gives the field more room.
 
 ```
-A Mumble voice client built for talking from inside a motorcycle helmet at speed. Wind and engine noise defeat the suppression in ordinary voice apps, which was tuned for offices; MumbleWay's is tuned for a bike. Connects to any Mumble server, works over Bluetooth intercom headsets, stays reachable over your navigation app, and reconnects itself when signal comes back. You need a Mumble server to talk to — it is a client, not a service, so there is no account and no subscription.
+A Mumble voice client built for talking from inside a motorcycle helmet at speed. Wind and engine noise defeat the suppression in ordinary voice apps, which was tuned for offices; MumbleWay's is tuned for a bike. Connects to any Mumble server, works over Bluetooth intercom headsets, stays reachable over your navigation app, and retries dropped connections automatically. You need a Mumble server to talk to — it is a client, not a service, so there is no account and no subscription.
 ```
 
 </details>
@@ -224,7 +224,7 @@ Short for the same reason as the English above.
 <summary>The paragraph-length version this replaced</summary>
 
 ```
-Клиент Mumble для разговора в мотоциклетном шлеме на скорости. Ветер и гул мотора сводят на нет шумоподавление обычных приложений — оно настраивалось под офисы; у MumbleWay оно настроено под мотоцикл. Приложение подключается к любому серверу Mumble, работает через Bluetooth-интеркомы, остаётся доступным поверх навигации и переподключается само, когда связь возвращается. Нужен сервер Mumble, чтобы было с кем говорить: это клиент, а не сервис, поэтому нет ни учётной записи, ни подписки.
+Клиент Mumble для разговора в мотоциклетном шлеме на скорости. Ветер и гул мотора сводят на нет шумоподавление обычных приложений — оно настраивалось под офисы; у MumbleWay оно настроено под мотоцикл. Приложение подключается к любому серверу Mumble, работает через Bluetooth-интеркомы, остаётся доступным поверх навигации и само повторяет попытки подключения после обрыва. Нужен сервер Mumble, чтобы было с кем говорить: это клиент, а не сервис, поэтому нет ни учётной записи, ни подписки.
 ```
 
 </details>

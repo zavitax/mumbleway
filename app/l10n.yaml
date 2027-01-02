@@ -5,3 +5,5 @@ template-arb-file: app_en.arb
 output-localization-file: app_localizations.dart
 output-class: L
 nullable-getter: false
+# Keep the English fallback and the existing English → Russian switch order.
+preferred-supported-locales: [en, ru]

@@ -654,7 +654,7 @@ class AppState extends ChangeNotifier {
   static const _prefsSuggestedNameGenerated = 'mumbleway.suggestedNameGenerated';
 
   /// Languages the interface is available in.
-  static const supportedLocales = [Locale('en'), Locale('ru')];
+  static const supportedLocales = L.supportedLocales;
 
   /// How often saved servers are re-probed for ping and occupancy.
   static const _pingInterval = Duration(seconds: 15);
@@ -947,20 +947,16 @@ class AppState extends ChangeNotifier {
     };
   }
 
-  /// Cycles to the next available language. Bound to the flag in the title bar,
-  /// which is a one-tap toggle rather than a menu because there are only two.
-  Future<void> cycleLocale() async {
-    final current =
-        _locale?.languageCode ?? supportedLocales.first.languageCode;
-    final index = supportedLocales.indexWhere((l) => l.languageCode == current);
-    _locale = supportedLocales[(index + 1) % supportedLocales.length];
+  /// Applies and remembers the language chosen in the title bar.
+  Future<void> setLocale(Locale locale) async {
+    _locale = locale;
     notifyListeners();
     // The window keeps its own copy of the wording, so it has to be told.
     unawaited(overlay.setPhrases(_overlayPhrases()));
     _lastOverlaySignature = '';
     _pushOverlay();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_prefsLocale, _locale!.languageCode);
+    await prefs.setString(_prefsLocale, locale.languageCode);
   }
 
   // --- audio devices ----------------------------------------------------

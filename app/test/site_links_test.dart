@@ -16,11 +16,16 @@ void main() {
           'https://zavitax.github.io/mumbleway/settings.html');
     });
 
-    test('every other language is under its own directory', () {
+    test('Russian is under its own directory', () {
       expect(SiteLinks.home('ru').toString(),
           'https://zavitax.github.io/mumbleway/ru');
       expect(SiteLinks.settings('ru').toString(),
           'https://zavitax.github.io/mumbleway/ru/settings.html');
+    });
+
+    test('German app links use the English site', () {
+      expect(SiteLinks.home('de'), SiteLinks.home('en'));
+      expect(SiteLinks.settings('de'), SiteLinks.settings('en'));
     });
 
     test('no doubled slash, which GitHub Pages answers with a 404', () {
@@ -53,24 +58,7 @@ void main() {
 
       expect(await languageUnder(const Locale('ru')), 'ru');
       expect(await languageUnder(const Locale('en')), 'en');
-    });
-
-    testWidgets('a language the site does not have falls back to English',
-        (tester) async {
-      // Localizations resolves an unsupported locale to a supported one, so
-      // this asserts the result is a language the site actually publishes
-      // rather than a segment invented from the device's setting.
-      late String seen;
-      await tester.pumpWidget(MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: L.localizationsDelegates,
-        supportedLocales: L.supportedLocales,
-        home: Builder(builder: (context) {
-          seen = siteLanguage(context);
-          return const SizedBox();
-        }),
-      ));
-      expect(L.supportedLocales.map((l) => l.languageCode), contains(seen));
+      expect(await languageUnder(const Locale('de')), 'en');
     });
   });
 }

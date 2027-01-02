@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mumbleway/l10n/app_localizations.dart';
 import 'package:mumbleway/screens/settings_screen.dart';
 import 'package:mumbleway/state/app_state.dart';
+import 'package:mumbleway/widgets/language_button.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Changing the language has to change every string on the screen.
 ///
@@ -97,5 +99,48 @@ void main() {
           'these strings did not follow the language change:\n'
           '  ${stillEnglish.join('\n  ')}',
     );
+  });
+
+  testWidgets('the flag cycles from the effective locale and saves German', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final state = AppState();
+    addTearDown(state.dispose);
+    await tester.pumpWidget(
+      AppStateScope(
+        state: state,
+        child: ListenableBuilder(
+          listenable: state,
+          builder: (context, child) => MaterialApp(
+            locale: state.locale ?? const Locale('de', 'DE'),
+            localizationsDelegates: L.localizationsDelegates,
+            supportedLocales: AppState.supportedLocales,
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => Column(
+                  children: [
+                    const LanguageButton(),
+                    Text(L.of(context).settings),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('DE'), findsOneWidget);
+    expect(find.text('Einstellungen'), findsOneWidget);
+    for (final code in ['EN', 'RU', 'DE']) {
+      await tester.tap(find.byType(LanguageButton));
+      await tester.pumpAndSettle();
+      expect(find.text(code), findsOneWidget);
+    }
+
+    expect(state.locale, const Locale('de'));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('mumbleway.locale'), 'de');
   });
 }

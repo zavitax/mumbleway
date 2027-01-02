@@ -238,7 +238,7 @@ void main() {
       return captured;
     }
 
-    testWidgets('every connection status has a label in both languages', (
+    testWidgets('every connection status has a label in each language', (
       tester,
     ) async {
       for (final locale in AppState.supportedLocales) {
@@ -573,48 +573,60 @@ void main() {
     // The gaps found on a real phone were of two kinds: keys translated in the
     // .arb files but never used by the widget, and strings that were never
     // keys at all. This catches neither directly — but it does catch the third
-    // kind, a key added to English and forgotten in Russian, which is how the
-    // first kind starts.
-    test('every string exists in both languages, and differs', () async {
+    // kind, a key added to English and forgotten in a translation, which is
+    // how the first kind starts.
+    test('every string has a translation in each supported language', () async {
       final en =
           jsonDecode(await File('lib/l10n/app_en.arb').readAsString())
-              as Map<String, dynamic>;
-      final ru =
-          jsonDecode(await File('lib/l10n/app_ru.arb').readAsString())
               as Map<String, dynamic>;
 
       bool isString(String k) => !k.startsWith('@');
       final enKeys = en.keys.where(isString).toSet();
-      final ruKeys = ru.keys.where(isString).toSet();
 
-      expect(enKeys.difference(ruKeys), isEmpty, reason: 'missing in Russian');
-      expect(ruKeys.difference(enKeys), isEmpty, reason: 'stale in Russian');
+      for (final locale in L.supportedLocales) {
+        final code = locale.languageCode;
+        if (code == 'en') continue;
+        final translation =
+            jsonDecode(await File('lib/l10n/app_$code.arb').readAsString())
+                as Map<String, dynamic>;
+        final keys = translation.keys.where(isString).toSet();
+        expect(enKeys.difference(keys), isEmpty, reason: 'missing in $code');
+        expect(keys.difference(enKeys), isEmpty, reason: 'stale in $code');
 
-      // A handful are legitimately identical: the product name, and hints that
-      // are format examples rather than prose.
-      const sameOnPurpose = {
-        'appTitle',
-        'proxyHostPortHint',
-        'serverAddressHint',
-        // The name of WebRTC's echo canceller. Translating it would invent a
-        // Russian name for a thing that has one, and a rider reading it out to
-        // somebody needs the name the rest of the world uses.
-        'diagEchoCancellerAec3',
-      };
-      final untranslated = [
-        for (final k in enKeys)
-          if (!sameOnPurpose.contains(k) &&
-              en[k] == ru[k] &&
-              (en[k] as String).length > 3)
-            k,
-      ];
-      expect(untranslated, isEmpty, reason: 'English left in the Russian file');
+        final sameOnPurpose = {
+          'appTitle',
+          'proxyHostPortHint',
+          'serverAddressHint',
+          'diagEchoCancellerAec3',
+          // German shares these words, abbreviations and units with English.
+          if (code == 'de') ...{
+            'importLabel',
+            'port',
+            'milliseconds',
+            'diagGaugeAuto',
+            'diagPing',
+            'diagStageEcho',
+            'diagKbps',
+            'channelName',
+            'userDetailsClient',
+            'minutes',
+          },
+        };
+        final untranslated = [
+          for (final key in enKeys)
+            if (!sameOnPurpose.contains(key) &&
+                en[key] == translation[key] &&
+                (en[key] as String).length > 3)
+              key,
+        ];
+        expect(untranslated, isEmpty, reason: 'English left in app_$code.arb');
+      }
     });
 
     // The test above cannot see this one, and that is the point of having both:
     // it reads the files through `jsonDecode`, which keeps the last value for a
     // repeated key and throws nothing away noisily. So a key defined twice
-    // passes every check here — it exists, it exists in both files, and the
+    // passes every check here — it exists in all the files and the
     // translations differ — while one of the two definitions is dead.
     //
     // That shipped. `diagStageEnhancer`, `diagStageFeedback` and
@@ -628,7 +640,8 @@ void main() {
       // deeper belongs to an `@key` metadata block, where `description` and
       // `type` repeat legitimately.
       final top = RegExp(r'^  "([^"]+)"\s*:', multiLine: true);
-      for (final name in ['app_en.arb', 'app_ru.arb']) {
+      for (final locale in L.supportedLocales) {
+        final name = 'app_${locale.languageCode}.arb';
         final text = await File('lib/l10n/$name').readAsString();
         final seen = <String>{};
         final twice = <String>[];
@@ -743,6 +756,11 @@ void main() {
           .whereType<String>()
           .toList();
       expect(languages, contains('ru'), reason: 'the .arb files went missing');
+      expect(
+        AppState.supportedLocales.map((locale) => locale.languageCode),
+        unorderedEquals(languages),
+        reason: 'the generated locales must include every translation',
+      );
 
       for (final path in ['ios/Runner/Info.plist', 'macos/Runner/Info.plist']) {
         final plist = await File(path).readAsString();

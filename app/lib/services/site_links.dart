@@ -16,12 +16,12 @@ class SiteLinks {
   /// the middle of a GitHub Pages URL is a 404 rather than a redirect.
   static const String base = 'https://zavitax.github.io/mumbleway';
 
-  /// The language segment for a code, empty for the site's default.
-  ///
-  /// English lives at the root and every other language under its own
-  /// directory, which is how the pages are laid out and not a choice made here.
+  // English lives at the root. Only languages published on the site get their
+  // own directory; the app can support more languages than the site.
+  static const _translations = {'ru'};
+
   static String _segment(String languageCode) =>
-      languageCode == 'en' ? '' : '/$languageCode';
+      _translations.contains(languageCode) ? '/$languageCode' : '';
 
   static Uri home(String languageCode) =>
       Uri.parse('$base${_segment(languageCode)}');
@@ -34,15 +34,11 @@ class SiteLinks {
 ///
 /// Reads the locale actually in force — the one the language button sets, not
 /// the device's — because a rider who switched the app to Russian is telling us
-/// which language they read in. Falls back to the platform locale, then to
-/// English, so this can never produce a segment for a language the site does
-/// not have.
+/// which language they read in. Falls back to English if the site does not
+/// publish the selected language.
 String siteLanguage(BuildContext context) {
   final code = Localizations.localeOf(context).languageCode;
-  return L.supportedLocales
-          .any((l) => l.languageCode == code)
-      ? code
-      : 'en';
+  return SiteLinks._translations.contains(code) ? code : 'en';
 }
 
 /// Opens a page of the site in the platform's browser.
